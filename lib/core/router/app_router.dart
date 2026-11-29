@@ -279,15 +279,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             preload: true,
             routes: [
-              GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
+              GoRoute(
+                path: Routes.home,
+                builder: (_, _) => const HomeScreen(),
+                routes: [
+                  // Widget-grid destinations stay inside the shell so the
+                  // bottom nav survives; the shell top bar is hidden for these
+                  // paths and each page brings its own glass title bar.
+                  GoRoute(
+                    path: 'transfers',
+                    pageBuilder: (_, state) => _nestedPage(
+                      key: state.pageKey,
+                      child: const TransfersScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'payments',
+                    pageBuilder: (_, state) => _nestedPage(
+                      key: state.pageKey,
+                      child: const PaymentsScreen(),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.qr,
-                builder: (_, _) => const QRScreen(),
-              ),
+              GoRoute(path: Routes.qr, builder: (_, _) => const QRScreen()),
             ],
           ),
           StatefulShellBranch(
@@ -340,7 +359,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.payments,
-        builder: (_, _) => PaymentsScreen(),
+        // Old /payments links now land on the in-shell page; children stay
+        // here as full-screen detail routes.
+        redirect: (_, state) =>
+            state.uri.path == Routes.payments ? Routes.homePayments : null,
         routes: [
           GoRoute(
             path: 'history',
@@ -351,7 +373,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.transfers,
-        builder: (_, _) => TransfersScreen(),
+        // Old /transfers links now land on the in-shell page; children stay
+        // here as full-screen detail routes.
+        redirect: (_, state) =>
+            state.uri.path == Routes.transfers ? Routes.homeTransfers : null,
         routes: [
           GoRoute(
             path: 'phone',

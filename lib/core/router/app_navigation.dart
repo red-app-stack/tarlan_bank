@@ -12,6 +12,8 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 const _aliases = {
   Routes.main: Routes.home,
+  Routes.payments: Routes.homePayments,
+  Routes.transfers: Routes.homeTransfers,
   Routes.paymentHistory: Routes.paymentsHistory,
   Routes.phoneTransfer: Routes.transfersPhone,
   Routes.selfTransfer: Routes.transfersSelf,

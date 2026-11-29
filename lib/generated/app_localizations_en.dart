@@ -53,6 +53,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get exitAppTitle => 'Close Tarlan Bank?';
+
+  @override
+  String get exitAppMessage => 'Are you sure you want to leave the app?';
+
+  @override
+  String get exitAppConfirm => 'Exit';
+
+  @override
   String get confirm => 'Confirm';
 
   @override

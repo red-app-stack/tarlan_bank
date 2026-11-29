@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/core/router/app_navigation.dart';
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
 import 'package:tarlan_bank/generated/app_localizations.dart';
+import 'package:tarlan_bank/views/shared/glass_page_app_bar.dart';
 import 'package:tarlan_bank/views/shared/custom_card.dart';
 import 'package:tarlan_bank/views/shared/list_item.dart';
 import 'package:tarlan_bank/views/shared/screen_padding.dart';
@@ -37,6 +38,7 @@ class PaymentsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      appBar: GlassPageAppBar(title: l.navPayments),
       body: SafeArea(
         bottom: false,
         top: false,
@@ -47,7 +49,9 @@ class PaymentsScreen extends ConsumerWidget {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
-              padding: screenPadding,
+              padding: screenPadding.copyWith(
+                bottom: kBottomNavigationBarHeight * 2,
+              ),
               child: Column(
                 spacing: 24,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

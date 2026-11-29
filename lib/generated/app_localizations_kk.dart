@@ -53,6 +53,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get cancel => 'Болдырмау';
 
   @override
+  String get exitAppTitle => 'Tarlan Bank-ды жабу керек пе?';
+
+  @override
+  String get exitAppMessage => 'Қолданбадан шыққыңыз келе ме?';
+
+  @override
+  String get exitAppConfirm => 'Шығу';
+
+  @override
   String get confirm => 'Растау';
 
   @override

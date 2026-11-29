@@ -18,11 +18,14 @@ import 'package:tarlan_bank/core/router/routes.dart'
     show Routes, shellOverlayMarker, showShellTopBarFor;
 import 'package:tarlan_bank/core/router/auth_intent.dart';
 import 'package:tarlan_bank/core/router/shell_index_provider.dart';
+import 'package:tarlan_bank/core/router/system_back.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
+import 'package:tarlan_bank/features/auth/providers/pin_gate_provider.dart';
 import 'package:tarlan_bank/generated/app_localizations.dart';
 import 'package:tarlan_bank/views/shared/app_icons.dart';
 
 import '../../utils/themes/glass_settings.dart';
+import '../shared/exit_app_dialog.dart';
 import '../shared/formatters.dart';
 import '../shared/liquid_motion.dart';
 import '../shared/mesh_background.dart';
@@ -211,6 +214,28 @@ class _MainShellState extends ConsumerState<MainShell> {
     ref.read(shellIndexProvider.notifier).setIndex(index);
   }
 
+  /// System Back at the shell root: pop a pushed screen first, otherwise
+  /// return to the main tab, and only ask to leave when already on main.
+  Future<void> _handleSystemBack() async {
+    switch (resolveSystemBack(
+      canPop: _router.canPop(),
+      currentIndex: widget.navigationShell.currentIndex,
+    )) {
+      case SystemBackAction.pop:
+        _router.pop();
+      case SystemBackAction.goMain:
+        widget.navigationShell.goBranch(0);
+        ref.read(shellIndexProvider.notifier).setIndex(0);
+      case SystemBackAction.askExit:
+        final confirmed = await showExitAppDialog(context);
+        if (confirmed == true && mounted) {
+          // The app cannot close itself on every platform. Lock the session
+          // instead: Firebase stays signed in, but the PIN gate re-challenges.
+          ref.read(pinGateProvider.notifier).relock();
+        }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -227,49 +252,56 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
     final showTopBar = showShellTopBarFor(_currentPath);
 
-    return MeshBackground(
-      // Constant seed: changing it on tab taps re-rasterises the backdrop and
-      // makes every glass surface look like it changes colour under a finger.
-      seed: 0,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        extendBody: true,
-        extendBodyBehindAppBar: true,
-        appBar: showTopBar
-            ? ShellTopBar(
-                searchController: _searchController,
-                displayName: displayName,
-                photoUrl: profile?.photoUrl ?? '',
-                isLoggedIn: isFullUser,
-                onProfileTap: () => _pushOverlay(Routes.profile),
-                // The profile screen owns the notification settings section.
-                onNotificationsTap: () => _pushOverlay(Routes.profile),
-              )
-            : null,
-        body: SafeArea(
-          top: false,
-          bottom: false,
-          child: SizedBox.expand(child: widget.navigationShell),
-        ),
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: screenSideMargin / 2),
-                child: SizedBox(
-                  width: MediaQuery.sizeOf(context).width,
-                  child: _buildGlassSelectionNav(
-                    this,
-                    theme,
-                    l,
-                    isFullUser,
-                    selected,
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        await _handleSystemBack();
+      },
+      child: MeshBackground(
+        // Constant seed: changing it on tab taps re-rasterises the backdrop and
+        // makes every glass surface look like it changes colour under a finger.
+        seed: 0,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          extendBody: true,
+          extendBodyBehindAppBar: true,
+          appBar: showTopBar
+              ? ShellTopBar(
+                  searchController: _searchController,
+                  displayName: displayName,
+                  photoUrl: profile?.photoUrl ?? '',
+                  isLoggedIn: isFullUser,
+                  onProfileTap: () => _pushOverlay(Routes.profile),
+                  // The profile screen owns the notification settings section.
+                  onNotificationsTap: () => _pushOverlay(Routes.profile),
+                )
+              : null,
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: SizedBox.expand(child: widget.navigationShell),
+          ),
+          bottomNavigationBar: SafeArea(
+            top: false,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: screenSideMargin / 2),
+                  child: SizedBox(
+                    width: MediaQuery.sizeOf(context).width,
+                    child: _buildGlassSelectionNav(
+                      this,
+                      theme,
+                      l,
+                      isFullUser,
+                      selected,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

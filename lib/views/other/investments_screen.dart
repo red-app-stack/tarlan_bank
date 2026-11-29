@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:tarlan_bank/generated/app_localizations.dart';
 import 'package:tarlan_bank/utils/themes/theme_extension.dart';
 import 'package:tarlan_bank/views/shared/custom_card.dart';
+import 'package:tarlan_bank/views/shared/glass_page_app_bar.dart';
 import 'package:tarlan_bank/views/shared/list_item.dart';
 import 'package:tarlan_bank/views/shared/service_item.dart';
 import 'package:tarlan_bank/views/shared/widgets.dart';
@@ -70,6 +71,8 @@ class InvestmentsScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: GlassPageAppBar(title: l.investments),
       body: SafeArea(
         child: RefreshIndicator(
           edgeOffset: MediaQuery.of(context).padding.top,
@@ -78,7 +81,9 @@ class InvestmentsScreen extends ConsumerWidget {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
-              padding: screenPadding,
+              padding: screenPadding.copyWith(
+                bottom: kBottomNavigationBarHeight * 2,
+              ),
               child: Column(
                 spacing: 24,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -8,6 +8,7 @@ import 'package:tarlan_bank/features/payments/providers/favorite_transfers_provi
 import 'package:tarlan_bank/generated/app_localizations.dart';
 import 'package:tarlan_bank/views/shared/custom_card.dart';
 import 'package:tarlan_bank/views/shared/formatters.dart';
+import 'package:tarlan_bank/views/shared/glass_page_app_bar.dart';
 import 'package:tarlan_bank/views/shared/list_item.dart';
 import 'package:tarlan_bank/views/shared/shared_classes.dart';
 import 'package:tarlan_bank/views/shared/widgets.dart';
@@ -86,6 +87,7 @@ class TransfersScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      appBar: GlassPageAppBar(title: l.navTransfers),
       body: SafeArea(
         bottom: false,
         top: false,
@@ -98,7 +100,9 @@ class TransfersScreen extends ConsumerWidget {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
-              padding: screenPadding,
+              padding: screenPadding.copyWith(
+                bottom: kBottomNavigationBarHeight * 2,
+              ),
               child: Column(
                 spacing: 24,
                 children: [

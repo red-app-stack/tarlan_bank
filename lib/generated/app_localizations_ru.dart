@@ -52,6 +52,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cancel => 'Отмена';
 
   @override
+  String get exitAppTitle => 'Закрыть Tarlan Bank?';
+
+  @override
+  String get exitAppMessage => 'Вы действительно хотите выйти из приложения?';
+
+  @override
+  String get exitAppConfirm => 'Выход';
+
+  @override
   String get confirm => 'Подтвердить';
 
   @override

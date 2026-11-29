@@ -13,6 +13,8 @@ class Routes {
 
   /// Nested routes inside the shell branches.
   static const paymentsHistory = '/payments/history';
+  static const homeTransfers = '/home/transfers';
+  static const homePayments = '/home/payments';
   static const transfersPhone = '/transfers/phone';
   static const transfersSelf = '/transfers/self';
   static const transfersCard = '/transfers/card';

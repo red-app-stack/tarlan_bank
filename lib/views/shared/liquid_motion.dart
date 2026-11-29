@@ -5,7 +5,6 @@ import 'package:liquid_glass_easy/liquid_glass_easy.dart'
     show LiquidGlassLens, LiquidGlassStyle, LiquidGlassTouch;
 import 'package:material_ui/material_ui.dart';
 
-
 /// The spring behind every liquid motion in the app. Slightly under-damped
 /// (damping ratio ~0.65): it overshoots by a few percent and settles, which
 /// is what reads as a fluid rather than a mechanical move.
@@ -224,9 +223,8 @@ class _LiquidSelectionBarState extends State<LiquidSelectionBar>
 ///
 /// This is not `showLiquidGlassDialog` from the package on purpose: that helper
 /// asserts on Flutter's own `MaterialLocalizations`, which a `material_ui` app
-/// does not provide. The one rule it documents is kept: no `Opacity` around the
-/// glass, because an opacity layer isolates the lenses' backdrop. The barrier
-/// fades on its own and the glass scales live over it.
+/// does not provide. The glass scales and fades to nothing on the way out so
+/// the window fully disappears; at opacity 1 no extra layer is painted.
 Future<T?> showLiquidDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -242,7 +240,7 @@ Future<T?> showLiquidDialog<T>({
     barrierColor: const Color(0x66000000),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 560),
+        : const Duration(milliseconds: 260),
     pageBuilder: (context, animation, secondaryAnimation) =>
         SafeArea(child: builder(context)),
     transitionBuilder: (context, animation, secondaryAnimation, child) {
@@ -262,13 +260,23 @@ Future<T?> showLiquidDialog<T>({
         animation: curved,
         child: child,
         builder: (context, child) {
-          final t = curved.value;
-          // Wider than tall at first, so it reads as a drop spreading out.
-          return Transform.scale(
-            scaleX: 0.55 + 0.45 * t,
-            scaleY: 0.30 + 0.70 * t,
-            alignment: anchor,
-            child: child,
+          final raw = curved.value;
+          final t = raw.clamp(0.0, 1.0);
+          final leaving =
+              animation.status == AnimationStatus.reverse ||
+              animation.status == AnimationStatus.dismissed;
+          // Enter as a drop spreading out (with a small overshoot); leave by
+          // collapsing all the way to zero so the window fully disappears.
+          final scaleX = leaving ? t : 0.55 + 0.45 * raw;
+          final scaleY = leaving ? t : 0.30 + 0.70 * raw;
+          return Opacity(
+            opacity: t,
+            child: Transform.scale(
+              scaleX: scaleX,
+              scaleY: scaleY,
+              alignment: anchor,
+              child: child,
+            ),
           );
         },
       );
