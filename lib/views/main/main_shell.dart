@@ -3,13 +3,15 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart'
     show
+        LiquidGlassFlex,
         LiquidGlassLens,
         LiquidGlassPillMode,
         LiquidGlassShape,
         LiquidGlassTabBar,
         LiquidGlassTabBarItem,
         LiquidGlassTabItemStyle,
-        LiquidGlassTabPillStyle;
+        LiquidGlassTabPillStyle,
+        LiquidGlassTouch;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tarlan_bank/core/router/routes.dart'
@@ -22,6 +24,7 @@ import 'package:tarlan_bank/views/shared/app_icons.dart';
 
 import '../../utils/themes/glass_settings.dart';
 import '../shared/formatters.dart';
+import '../shared/liquid_motion.dart';
 import '../shared/mesh_background.dart';
 import '../shared/screen_padding.dart';
 import 'shell_top_bar.dart';
@@ -88,19 +91,6 @@ typedef _BottomNavBuilder = Widget Function(
   int selected,
 );
 
-/// ONE-LINE SWITCH — swap this function name to compare stored variants:
-/// `_buildRoundGlassNav` (old per-item round box),
-/// `_buildGlassSelectionNav` (glass pill behind the selected tab), or
-/// `_buildPackageGlassNav` (package LiquidGlassTabBar).
-_BottomNavBuilder get _bottomNavVariant => _buildGlassSelectionNav;
-
-/// All stored variants, kept so any of them can be switched in above.
-final List<_BottomNavBuilder> _allBottomNavVariants = [
-  _buildRoundGlassNav,
-  _buildGlassSelectionNav,
-  _buildPackageGlassNav,
-];
-
 /// App shell: one router-driven navigation shell instead of a PageView and a
 /// GetX controller. Each tab owns its own StatefulShellBranch, so nested routes
 /// (e.g. /transfers/phone → /transfers/history) keep their own stack.
@@ -122,7 +112,6 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   void initState() {
     super.initState();
-    assert(_allBottomNavVariants.length == 3);
     _router = GoRouter.of(context);
     _currentPath = _router.routerDelegate.currentConfiguration.uri.path;
     _router.routerDelegate.addListener(_onRouteChanged);
@@ -165,7 +154,7 @@ class _MainShellState extends ConsumerState<MainShell> {
             .read(authRepositoryProvider)
             .isProfileComplete(user.uid);
       } catch (_) {
-        return; // offline / rules hiccup: never lock the user out
+        return; // offline / rules hiccup: never lock the user out. Maybe add logout if severe.
       }
       if (!mounted || complete || !ref.read(isFullUserProvider)) return;
       final location = GoRouterState.of(context).uri.toString();
@@ -243,76 +232,47 @@ class _MainShellState extends ConsumerState<MainShell> {
         : theme.colorScheme.onSurfaceVariant;
     return Tooltip(
       message: _tabs[index].label(l),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(64),
-          splashFactory: InkRipple.splashFactory,
-          splashColor: theme.colorScheme.primary.withValues(alpha: 0.10),
-          highlightColor: theme.colorScheme.primary.withValues(alpha: 0.05),
-          onTap: () => _onTap(index, isFullUser),
-          child: SizedBox(
-            child: LiquidGlassLens(
-              style: themedGlassStyle(theme, shape: _navBarShape),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 320),
-                curve: isSelected ? Curves.easeOutBack : Curves.easeInOutCubic,
-                height: 48,
-                width: 90,
-                // decoration: BoxDecoration(
-                //   color: isSelected
-                //       ? theme.colorScheme.primary.withValues(alpha: 0.12)
-                //       : Colors.transparent,
-                //   borderRadius: BorderRadius.circular(64),
-                //   border: isSelected
-                //       ? Border.all(
-                //           color: theme.colorScheme.primary.withValues(alpha: 0.28),
-                //         )
-                //       : null,
-                // ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    AnimatedScale(
-                      scale: isSelected ? 1.12 : 1.0,
-                      duration: const Duration(milliseconds: 320),
-                      curve: Curves.easeOutBack,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SvgPicture.asset(
-                            _tabIcon(index, isSelected),
-                            width: 24,
-                            height: 24,
-                            colorFilter: ColorFilter.mode(
-                              target,
-                              BlendMode.srcIn,
-                            ),
+      child: LiquidPress(
+        semanticLabel: _tabs[index].label(l),
+        onTap: () => _onTap(index, isFullUser),
+        child: SizedBox(
+          child: LiquidGlassLens(
+            style: themedGlassStyle(theme, shape: _navBarShape),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 320),
+              curve: isSelected ? Curves.easeOutBack : Curves.easeInOutCubic,
+              height: 48,
+              width: 90,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  AnimatedScale(
+                    scale: isSelected ? 1.12 : 1.0,
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeOutBack,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SvgPicture.asset(
+                          _tabIcon(index, isSelected),
+                          width: 24,
+                          height: 24,
+                          colorFilter: ColorFilter.mode(
+                            target,
+                            BlendMode.srcIn,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _tabs[index].label(l),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: target,
-                            ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _tabs[index].label(l),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: target,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    // Positioned(
-                    //   bottom: 0,
-                    //   child: AnimatedContainer(
-                    //     duration: const Duration(milliseconds: 260),
-                    //     width: isSelected ? 4 : 0,
-                    //     height: isSelected ? 4 : 0,
-                    //     decoration: BoxDecoration(
-                    //       color: theme.colorScheme.primary,
-                    //       shape: BoxShape.circle,
-                    //     ),
-                    //   ),
-                    // ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -340,11 +300,9 @@ class _MainShellState extends ConsumerState<MainShell> {
     return MeshBackground(
       // Constant seed: changing it on tab taps re-rasterises the backdrop and
       // makes every glass surface look like it changes colour under a finger.
-      seed: 999999,
+      seed: 0,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        // The nav owns its own bottom slot, so branch content only needs the
-        // shared 16px inset — no hidden-content clearance behind the bar.
         extendBody: true,
         extendBodyBehindAppBar: true,
         appBar: showTopBar
@@ -361,16 +319,10 @@ class _MainShellState extends ConsumerState<MainShell> {
         body: SafeArea(
           top: false,
           bottom: false,
-          // The shell owns the 32/16 inset for every branch. SizedBox.expand
-          // restores tight constraints: the router's branch Stack needs them
-          // or it collapses to zero and every tab renders empty.
           child: ShellBranchViewport(child: widget.navigationShell),
         ),
         bottomNavigationBar: SafeArea(
           top: false,
-          // Align in a Scaffold.bottomNavigationBar expands to the full loose
-          // height and steals all space from the body. A full-width Row
-          // centers horizontally while keeping the bar's own 64+16 height.
           child: SizedBox(
             width: double.infinity,
             child: Row(
@@ -380,7 +332,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                   padding: const EdgeInsets.only(bottom: screenSideMargin / 2),
                   child: SizedBox(
                     width: bottomNavWidth(MediaQuery.sizeOf(context).width),
-                    child: _bottomNavVariant(
+                    child: _buildGlassSelectionNav(
                       this,
                       theme,
                       l,
@@ -398,32 +350,6 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 }
 
-/// Variant 1 — the old per-item round glass boxes, kept for comparison.
-Widget _buildRoundGlassNav(
-  _MainShellState shell,
-  ThemeData theme,
-  AppLocalizations l,
-  bool isFullUser,
-  int selected,
-) {
-  return SizedBox(
-    width: double.infinity,
-    child: LiquidGlassLens(
-      style: themedGlassStyle(theme, shape: _navBarShape),
-      child: SizedBox(
-        height: 64,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(
-            _tabs.length,
-            (index) => shell._navItem(index, selected, theme, l, isFullUser),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 Widget _plainNavItem(
   _MainShellState shell,
   int index,
@@ -436,45 +362,35 @@ Widget _plainNavItem(
   final color = isSelected
       ? theme.colorScheme.onPrimaryContainer
       : theme.colorScheme.onSurfaceVariant;
+  // No InkWell here: its ripple is painted on a Material and cannot follow the
+  // sliding capsule, and the old 26pt radius never matched the 64pt cell. The
+  // capsule is the selection feedback; the press itself is LiquidPress.
   return Tooltip(
     message: _tabs[index].label(l),
-    child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(26),
-        splashFactory: InkRipple.splashFactory,
-        splashColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
-        highlightColor: theme.colorScheme.primaryContainer.withValues(
-          alpha: 0.2,
-        ),
-        onTap: () => shell._onTap(index, isFullUser),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 2,
-          children: [
-            SvgPicture.asset(
-              _tabIcon(index, isSelected),
-              width: 22,
-              height: 22,
-              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-            ),
-            Text(
-              _tabs[index].label(l),
-              style: theme.textTheme.labelMedium?.copyWith(color: color),
-            ),
-          ],
-        ),
+    child: LiquidPress(
+      semanticLabel: _tabs[index].label(l),
+      onTap: () => shell._onTap(index, isFullUser),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 2,
+        children: [
+          SvgPicture.asset(
+            _tabIcon(index, isSelected),
+            width: 22,
+            height: 22,
+            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          ),
+          Text(
+            _tabs[index].label(l),
+            style: theme.textTheme.labelMedium?.copyWith(color: color),
+          ),
+        ],
       ),
     ),
   );
 }
 
-/// Variant 2 — one 64pt glass bar with a second glass capsule sliding behind
-/// the selected tab instead of a round box around every tab.
-///
-/// The capsule is glass on glass, so it is deliberately not in a batch: it
-/// takes a read of its own and refracts the bar under it.
 Widget _buildGlassSelectionNav(
   _MainShellState shell,
   ThemeData theme,
@@ -482,58 +398,23 @@ Widget _buildGlassSelectionNav(
   bool isFullUser,
   int selected,
 ) {
-  return GlassSelectionBar(
+  return LiquidSelectionBar(
     selected: selected,
-    itemCount: _tabs.length,
-    theme: theme,
-    itemBuilder: (index) =>
-        _plainNavItem(shell, index, selected, theme, l, isFullUser),
-  );
-}
-
-/// Variant 3 — package `LiquidGlassTabBar`, in its plain-capsule mode.
-///
-/// The bar's moving glass pill is a full-screen overlay that places itself, so
-/// it cannot live in a `bottomNavigationBar` slot; `LiquidGlassPillMode.none`
-/// is the form the caller places, with a soft sliding highlight. The style is
-/// passed in full so the bar does not depend on `Theme.of` for light/dark.
-Widget _buildPackageGlassNav(
-  _MainShellState shell,
-  ThemeData theme,
-  AppLocalizations l,
-  bool isFullUser,
-  int selected,
-) {
-  return LayoutBuilder(
-    builder: (context, constraints) => LiquidGlassTabBar(
-      items: [
-        for (var i = 0; i < _tabs.length; i++)
-          LiquidGlassTabBarItem(
-            label: _tabs[i].label(l),
-            iconBuilder: (context, glyph) => SvgPicture.asset(
-              _tabIcon(i, i == selected),
-              width: glyph.size,
-              height: glyph.size,
-              colorFilter: ColorFilter.mode(glyph.color, BlendMode.srcIn),
-            ),
-          ),
-      ],
-      selectedIndex: selected,
-      onChanged: (index) => shell._onTap(index, isFullUser),
-      width: constraints.maxWidth,
-      height: 64,
-      margin: EdgeInsets.zero,
-      style: themedGlassStyle(theme, shape: _navBarShape),
-      itemStyle: LiquidGlassTabItemStyle(
-        selectedColor: theme.colorScheme.onPrimaryContainer,
-        unselectedColor: theme.colorScheme.onSurfaceVariant,
-      ),
-      pillStyle: LiquidGlassTabPillStyle(
-        mode: LiquidGlassPillMode.none,
-        color: theme.colorScheme.primaryContainer,
-        animated: true,
-      ),
+    count: _tabs.length,
+    height: 64,
+    inset: 6,
+    barStyle: themedGlassStyle(theme, shape: _navBarShape),
+    // Tint only: the bar under it is already frosted.
+    capsuleStyle: themedGlassStyle(
+      theme,
+      shape: _navCapsuleShape,
+      accent: theme.colorScheme.primaryContainer,
+      blur: 0,
     ),
+    // A large surface: the barely-there flavour of the soft-body response.
+    touch: const LiquidGlassTouch.flexing(LiquidGlassFlex.subtle()),
+    itemBuilder: (context, index) =>
+        _plainNavItem(shell, index, selected, theme, l, isFullUser),
   );
 }
 

@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter" alt="Flutter 3.50.1" />
-  <img src="https://img.shields.io/badge/Dart-3.14-0175C2?style=flat-square&logo=dart" alt="Dart 3.14.0" />
+  <img src="https://img.shields.io/badge/Flutter-3.50.1-02569B?style=flat-square&logo=flutter" alt="Flutter 3.50.1" />
+  <img src="https://img.shields.io/badge/Dart-3.14.0-0175C2?style=flat-square&logo=dart" alt="Dart 3.14.0" />
   <img src="https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?style=flat-square&logo=firebase" alt="Firebase" />
   <img src="https://img.shields.io/badge/Hackathon-2026-7C3AED?style=flat-square" alt="Hackathon 2026" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square" alt="Apache License 2.0" /></a>

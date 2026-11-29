@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 /// inside the shell must NOT add a second outer inset of their own. Top-level
 /// routes (pushed outside the shell) apply it directly to their body.
 const EdgeInsets screenPadding = EdgeInsets.symmetric(
-  horizontal: 32,
-  vertical: 16,
+  horizontal: 0,
+  vertical: 0,
 );
 
 /// Side margins reserved for the bottom nav's `easeOutBack` capsule overshoot.
@@ -16,7 +16,7 @@ const double screenSideMargin = 32;
 /// Extra top inset for branch roots whose content scrolls under `ShellTopBar`.
 /// Together with `screenPadding.top` (16) this preserves the previous
 /// `56 + kToolbarHeight` (112) top clearance.
-const double shellTopBarExtraTop = 96;
+const double shellTopBarExtraTop = 96 + 16;
 
 /// Width of the horizontally centered bottom bar: screen width minus the two
 /// 32px side margins. The capsule may overshoot into those margins.

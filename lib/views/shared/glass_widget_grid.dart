@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_svg/svg.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart'
-    show LiquidGlassLens, LiquidGlassShape;
+    show LiquidGlassFlex, LiquidGlassLens, LiquidGlassShape, LiquidGlassTouch;
 import 'package:material_ui/material_ui.dart';
 
 import '../../utils/themes/glass_settings.dart';
@@ -131,39 +131,40 @@ class _GlassWidgetGridState extends State<GlassWidgetGrid> {
 
   Widget _editButton(ThemeData theme, Color accent) {
     return SizedBox(
-      width: 92,
-      height: 36,
+      width: 110,
+      height: 32,
       child: LiquidGlassLens(
         style: themedGlassStyle(
           theme,
           shape: const LiquidGlassShape.continuousRoundedRectangle(
-            cornerRadius: 18,
+            cornerRadius: 32,
           ),
           accent: theme.colorScheme.secondaryContainer,
           blur: scrollGlassBlur,
         ),
+        touch: const LiquidGlassTouch.flexing(LiquidGlassFlex()),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(32),
             onTap: () => setState(() => _editing = !_editing),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SvgPicture.asset(
-                  AppIcons.edit,
-                  width: 18,
-                  height: 18,
-                  colorFilter: ColorFilter.mode(
-                    theme.colorScheme.onSecondaryContainer,
-                    BlendMode.srcIn,
-                  ),
-                ),
-                const SizedBox(width: 6),
                 Text(
                   widget.editLabel,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSecondaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SvgPicture.asset(
+                  AppIcons.edit,
+                  width: 12,
+                  height: 12,
+                  colorFilter: ColorFilter.mode(
+                    theme.colorScheme.onSecondaryContainer,
+                    BlendMode.srcIn,
                   ),
                 ),
               ],
@@ -280,9 +281,18 @@ class _GlassWidgetGridState extends State<GlassWidgetGrid> {
             _editButton(theme, accent),
           ],
         ),
-        SizedBox(
-          width: double.infinity,
-          height: height,
+        // The panel grows and shrinks on a spring (it overshoots a little and
+        // settles) instead of snapping when the "+" tile adds a row. The lens
+        // is passed as `child`, so only its size is re-laid-out per frame.
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: height),
+          duration: const Duration(milliseconds: 560),
+          curve: Curves.easeOutBack,
+          builder: (context, animatedHeight, child) => SizedBox(
+            width: double.infinity,
+            height: animatedHeight,
+            child: child,
+          ),
           child: LiquidGlassLens(
             style: themedGlassStyle(
               theme,
@@ -297,44 +307,64 @@ class _GlassWidgetGridState extends State<GlassWidgetGrid> {
                   final width =
                       (constraints.maxWidth - (widget.crossAxisCount - 1) * 8) /
                       widget.crossAxisCount;
-                  return Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (var i = 0; i < visible.length; i++)
-                        _tile(visible[i], i, width, theme, accent),
-                      if (_editing)
-                        SizedBox(
-                          width: width,
-                          height: widget.itemHeight,
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              onTap: _openAddDialog,
-                              borderRadius: BorderRadius.circular(20),
-                              splashFactory: InkRipple.splashFactory,
-                              splashColor: accent.withValues(alpha: 0.38),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.add,
-                                    size: 32,
-                                    color: theme.colorScheme.onPrimaryContainer,
+                  // OverflowBox: the Wrap is laid out at its natural height even
+                  // while the panel is still growing, so there is no overflow
+                  // stripe mid-animation; the lens clips what is not yet shown.
+                  return OverflowBox(
+                    alignment: Alignment.topLeft,
+                    minHeight: 0,
+                    maxHeight: double.infinity,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (var i = 0; i < visible.length; i++)
+                          _tile(visible[i], i, width, theme, accent),
+                        if (_editing)
+                          // Pops in with a springy overshoot as the row opens.
+                          TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0.6, end: 1),
+                            duration: const Duration(milliseconds: 560),
+                            curve: Curves.elasticOut,
+                            builder: (context, scale, child) =>
+                                Transform.scale(scale: scale, child: child),
+                            child: SizedBox(
+                              width: width,
+                              height: widget.itemHeight,
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: _openAddDialog,
+                                  borderRadius: BorderRadius.circular(20),
+                                  splashFactory: InkRipple.splashFactory,
+                                  splashColor: accent.withValues(alpha: 0.38),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        AppIcons.add,
+                                        width: 32,
+                                        height: 32,
+                                        colorFilter: ColorFilter.mode(
+                                          theme.colorScheme.onPrimaryContainer,
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        widget.addLabel,
+                                        maxLines: 2,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.bodySmall,
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    widget.addLabel,
-                                    maxLines: 2,
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   );
                 },
               ),

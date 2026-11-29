@@ -1259,4 +1259,74 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get topBarGreeting => 'Сәлем,';
+
+  @override
+  String get openAccountTitle => 'Шот ашу';
+
+  @override
+  String get openAccountSubtitle => 'Мүмкіндіктерін көру үшін өнімді таңдаңыз';
+
+  @override
+  String get openAccountBenefits => 'Сіз не аласыз';
+
+  @override
+  String get openAccountContinue => 'Жалғастыру';
+
+  @override
+  String get openAccountClose => 'Жабу';
+
+  @override
+  String get openAccountCurrentTagline =>
+      'Күнделікті төлемдер мен аударымдарға арналған';
+
+  @override
+  String get openAccountCurrentB1 =>
+      'Төлеңіз және аударыңыз — бірнеше секундта, тәулік бойы';
+
+  @override
+  String get openAccountCurrentB2 =>
+      'Картаны шотқа кез келген уақытта байлаңыз';
+
+  @override
+  String get openAccountCurrentB3 => 'Ақшаны бірнеше валютада сақтаңыз';
+
+  @override
+  String get openAccountCurrentB4 =>
+      'Тек өз ақшаңызды жұмсайсыз: баланс нөлден төмен түспейді';
+
+  @override
+  String get openAccountDepositTagline =>
+      'Жинағыңызды тиімді жағдайда көбейтіңіз';
+
+  @override
+  String get openAccountDepositB1 =>
+      'Мөлшерлеме мен мерзім ашу алдында көрсетіледі';
+
+  @override
+  String get openAccountDepositB2 => 'Пайыз әр айда есептеледі';
+
+  @override
+  String get openAccountDepositB3 => 'Ақша мерзімі аяқталғанда төленеді';
+
+  @override
+  String get openAccountDepositB4 =>
+      'Өз шоттарыңыздан бірнеше рет түртіп толықтырыңыз';
+
+  @override
+  String get openAccountCreditTagline =>
+      'Онлайн қолма-қол несие, 7 000 000 теңгеге дейін';
+
+  @override
+  String get openAccountCreditB1 => 'Онлайн рәсімдеңіз, бөлімшеге бармай-ақ';
+
+  @override
+  String get openAccountCreditB2 => 'Лимит пен төлем күні бірден айқын';
+
+  @override
+  String get openAccountCreditB3 =>
+      'Берешек пен қолжетімді несие қолданбада көрінеді';
+
+  @override
+  String get openAccountCreditB4 =>
+      'Оны басқа шоттарыңыздың жанында басқарыңыз';
 }

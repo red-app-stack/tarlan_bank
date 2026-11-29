@@ -1257,4 +1257,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topBarGreeting => 'Greetings,';
+
+  @override
+  String get openAccountTitle => 'Open an account';
+
+  @override
+  String get openAccountSubtitle => 'Pick a product to see what it offers';
+
+  @override
+  String get openAccountBenefits => 'What you get';
+
+  @override
+  String get openAccountContinue => 'Continue';
+
+  @override
+  String get openAccountClose => 'Close';
+
+  @override
+  String get openAccountCurrentTagline => 'For everyday payments and transfers';
+
+  @override
+  String get openAccountCurrentB1 =>
+      'Pay and transfer in seconds, around the clock';
+
+  @override
+  String get openAccountCurrentB2 => 'Link a card to this account at any time';
+
+  @override
+  String get openAccountCurrentB3 => 'Hold money in several currencies';
+
+  @override
+  String get openAccountCurrentB4 =>
+      'You only spend what you have: the balance never goes below zero';
+
+  @override
+  String get openAccountDepositTagline =>
+      'Grow your savings at favorable terms';
+
+  @override
+  String get openAccountDepositB1 => 'Rate and term are shown before you open';
+
+  @override
+  String get openAccountDepositB2 => 'Interest is accrued every month';
+
+  @override
+  String get openAccountDepositB3 => 'Your money is paid out at maturity';
+
+  @override
+  String get openAccountDepositB4 =>
+      'Fund it from your own accounts in a few taps';
+
+  @override
+  String get openAccountCreditTagline =>
+      'A cash loan, online, up to 7,000,000 KZT';
+
+  @override
+  String get openAccountCreditB1 => 'Apply online, no branch visit needed';
+
+  @override
+  String get openAccountCreditB2 =>
+      'Your limit and payment date are clear up front';
+
+  @override
+  String get openAccountCreditB3 =>
+      'See your debt and available credit in the app';
+
+  @override
+  String get openAccountCreditB4 => 'Manage it next to your other accounts';
 }

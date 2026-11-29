@@ -14,6 +14,7 @@ import 'package:tarlan_bank/views/shared/currency_rates_card.dart';
 import 'package:tarlan_bank/views/shared/debit_balance.dart';
 import 'package:tarlan_bank/views/shared/glass_widget_grid.dart';
 import 'package:tarlan_bank/views/shared/app_icons.dart';
+import 'package:tarlan_bank/views/shared/open_account_dialog.dart';
 import 'package:tarlan_bank/views/shared/screen_padding.dart';
 import 'package:tarlan_bank/views/shared/section_header.dart';
 
@@ -113,29 +114,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         bottom: false,
         top: false,
         child: RefreshIndicator(
-          // edgeOffset: MediaQuery.of(context).padding.top,
           onRefresh: _refresh,
-          // One batch for the page: every lens below shares a single read.
-          // The shell chrome stays outside it so it refracts the page.
+          // One batch for the whole page: every lens below shares a single
+          // read of the backdrop. Members sit side by side and never overlap.
+          // The shell's chrome (top bar, bottom nav) is outside this batch on
+          // purpose: it refracts the page, glass cards included.
           child: LiquidGlassBatch(
+            // Android's stretch overscroll renders the scrollable into its own
+            // texture, which turns a lens inside it black at the scroll edges.
+            // RefreshIndicator reads scroll notifications, not this indicator.
             child: ScrollConfiguration(
               behavior: ScrollConfiguration.of(context)
                   .copyWith(overscroll: false),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Padding(
-                  // MainShell supplies the 32/16 inset; only the floating top
-                  // bar needs extra clearance here.
                   padding: const EdgeInsets.only(
                     top: shellTopBarExtraTop,
                     bottom: kBottomNavigationBarHeight * 2,
+                    left: 32,
+                    right: 32,
                   ),
                   child: Column(
                     spacing: 24,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const DebitBalance(),
-                      AccountsStrip(onOpenNew: () => _openProduct('account')),
+                      AccountsStrip(onOpenNew: () => startOpenAccount),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 10,
@@ -153,18 +158,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(16),
-                                child: ratesAsync.when(
-                                  data: (snapshot) => CurrencyRatesCard(
-                                    exchangeRates: snapshot.nested,
-                                    isLoading: snapshot.isRefreshing,
-                                  ),
-                                  loading: () => const CurrencyRatesCard(
-                                    exchangeRates: {},
-                                    isLoading: true,
-                                  ),
-                                  error: (_, _) => const CurrencyRatesCard(
-                                    exchangeRates: {},
-                                    isLoading: true,
+                                child: AnimatedSize(
+                                  duration: const Duration(milliseconds: 560),
+                                  curve: Curves.easeOutBack,
+                                  alignment: Alignment.topCenter,
+                                  child: ratesAsync.when(
+                                    data: (snapshot) => CurrencyRatesCard(
+                                      exchangeRates: snapshot.nested,
+                                      isLoading: snapshot.isRefreshing,
+                                    ),
+                                    loading: () => const CurrencyRatesCard(
+                                      exchangeRates: {},
+                                      isLoading: true,
+                                    ),
+                                    error: (_, _) => const CurrencyRatesCard(
+                                      exchangeRates: {},
+                                      isLoading: true,
+                                    ),
                                   ),
                                 ),
                               ),

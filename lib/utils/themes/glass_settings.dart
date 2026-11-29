@@ -14,10 +14,23 @@ import 'theme_extension.dart';
 /// Fallback keep the notification accent in sync with AppColorsLight/Dark.
 const Color fallbackNotificationColor = Color(0xFFC3D600);
 
-/// The light axis, in DEGREES (liquid_glass_easy's unit): 45° runs from the
-/// upper-left rim to the lower-right rim, so the specular and the glow both
-/// read diagonally instead of as a top/bottom band.
+/// Where the WHITE lobe of the rim sits, in DEGREES (liquid_glass_easy's unit).
+/// 45° puts the light on the diagonal instead of a top/bottom band.
+///
+/// If the white lobe lands on the wrong corner on device, swap this value with
+/// [diagonalGlassShadeAngle]: the pair always stays opposite.
 const double diagonalGlassLightAngle = 45;
+
+/// Where the DARK lobe sits: the far end of the same diagonal.
+const double diagonalGlassShadeAngle = diagonalGlassLightAngle + 180;
+
+/// How far each lobe wraps round the outline, 0..1. The package default for a
+/// specular is 0.9, which lights almost the whole rim; ~0.4 keeps each lobe to
+/// roughly its own half so white and dark read as an even split.
+const double glassLobeSpread = 0.4;
+
+/// How dark the shade lobe gets (the light's intensity; its colour is black).
+const double glassShadeIntensity = 0.8;
 
 /// Blur for floating chrome (top bar, bottom nav). It sits over content that
 /// scrolls underneath, so it needs a little frost to stay legible. The guide
@@ -59,8 +72,9 @@ Future<void> initGlass() async {
 }
 
 /// The glass look for a surface: [shape] and a fixed tint taken from the
-/// theme's `primaryContainer` (or [accent]), lit along
-/// [diagonalGlassLightAngle].
+/// theme's `primaryContainer` (or [accent]), with a white lobe at
+/// [diagonalGlassLightAngle] and a dark lobe on the opposite end of the same
+/// diagonal.
 ///
 /// The tint is a plain colour and `adaptivity` is deliberately left off. With
 /// adaptivity on, the glass re-samples the pixels behind it and flips its tint
@@ -79,8 +93,20 @@ LiquidGlassStyle themedGlassStyle(
     blur: blur,
     refractionIndex: glassRefractionIndex,
     refractionWidth: glassRefractionWidth,
-    specular: const LiquidGlassLight.specular(angle: diagonalGlassLightAngle),
-    glow: const LiquidGlassLight.glow(angle: diagonalGlassLightAngle),
+    // White lobe: the specular, one arc only (the far side is left to the shade).
+    specular: const LiquidGlassLight.specular(
+      angle: diagonalGlassLightAngle,
+      spread: .6,
+      oppositeIntensity: 1,
+      intensity: 3,
+    ),
+    // Dark lobe: the glow, painted black, one arc only, on the opposite end.
+    glow: const LiquidGlassLight.glow(
+      angle: diagonalGlassShadeAngle,
+      spread: .5,
+      intensity: 1,
+      oppositeIntensity: 0.5,
+    ),
   );
 }
 

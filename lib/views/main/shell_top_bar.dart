@@ -1,6 +1,11 @@
 import 'package:flutter_svg/svg.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart'
-    show LiquidGlassBatch, LiquidGlassLens, LiquidGlassShape;
+    show
+        LiquidGlassBatch,
+        LiquidGlassFlex,
+        LiquidGlassLens,
+        LiquidGlassShape,
+        LiquidGlassTouch;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tarlan_bank/generated/app_localizations.dart';
@@ -9,10 +14,8 @@ import 'package:tarlan_bank/views/shared/app_icons.dart';
 
 import '../shared/cached_user_avatar.dart';
 import '../shared/formatters.dart';
+import '../shared/liquid_motion.dart';
 import '../../utils/themes/theme_extension.dart' show Extra;
-
-const double _gap = 8;
-const double _controlHeight = 40;
 
 /// Split shell top bar: cached avatar, greeting, a glass search pill and a
 /// circular glass notifications button. The bars no longer share one surface.
@@ -37,7 +40,7 @@ class ShellTopBar extends StatefulWidget implements PreferredSizeWidget {
   final bool isLoggedIn;
 
   @override
-  Size get preferredSize => const Size.fromHeight(_controlHeight + _gap * 2);
+  Size get preferredSize => const Size.fromHeight(40 + 16 * 2);
 
   @override
   State<ShellTopBar> createState() => _ShellTopBarState();
@@ -77,23 +80,8 @@ class _ShellTopBarState extends State<ShellTopBar> {
     return trimmed.isEmpty ? '?' : trimmed[0].toUpperCase();
   }
 
-  /// bodyMedium at 12/16 for both greeting lines.
-  TextStyle _greetingStyle(
-    ThemeData theme,
-    Color color, {
-    FontWeight? fontWeight,
-  }) {
-    return (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
-      color: color,
-      fontSize: 12,
-      height: 16 / 12,
-      fontWeight: fontWeight,
-    );
-  }
-
   Widget _searchField(ThemeData theme, AppLocalizations l) {
-    final extra = theme.extension<Extra>();
-    final color = extra?.secondaryText ?? theme.colorScheme.onSurfaceVariant;
+    final cs = theme.colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -103,7 +91,7 @@ class _ShellTopBarState extends State<ShellTopBar> {
             focusNode: _searchFocus,
             textAlignVertical: TextAlignVertical.center,
             textInputAction: TextInputAction.search,
-            style: _greetingStyle(theme, color),
+            style: theme.textTheme.bodyMedium,
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
@@ -112,19 +100,21 @@ class _ShellTopBarState extends State<ShellTopBar> {
               filled: true,
               fillColor: Colors.transparent,
               hintText: l.searchHint,
-              hintStyle: _greetingStyle(theme, color.withValues(alpha: 0.7)),
+              hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14),
             ),
           ),
         ),
         // Zoom (search) icon sits on the right edge of the pill.
         Padding(
-          padding: const EdgeInsets.only(right: 10),
+          padding: const EdgeInsets.only(right: 16),
           child: SvgPicture.asset(
             _searchActive ? AppIcons.searchActive : AppIcons.search,
-            width: 20,
-            height: 20,
-            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+            width: 24,
+            height: 24,
+            colorFilter: ColorFilter.mode(cs.onSurfaceVariant, BlendMode.srcIn),
           ),
         ),
       ],
@@ -135,31 +125,38 @@ class _ShellTopBarState extends State<ShellTopBar> {
     final iconColor = theme.colorScheme.primary;
     final badgeColor = notificationColor(theme);
     return SizedBox(
-      width: _controlHeight,
-      height: _controlHeight,
+      width: 40,
+      height: 40,
       child: LiquidGlassLens(
         style: themedGlassStyle(
           theme,
           // Half the 40pt control: a full circle.
-          shape: const LiquidGlassShape.roundedRectangle(
-            cornerRadius: _controlHeight / 2,
-          ),
+          shape: const LiquidGlassShape.roundedRectangle(cornerRadius: 40 / 2),
           accent: theme.colorScheme.secondaryContainer,
         ),
+        // Soft-body press: the bell squashes under the finger and springs
+        // back. The IconButton that used to be here drew its ripple on the
+        // Scaffold's Material, underneath this lens, so the glass hid it.
+        touch: const LiquidGlassTouch.flexing(LiquidGlassFlex()),
         child: Stack(
           alignment: Alignment.center,
           children: [
-            IconButton(
-              tooltip: l.auNotificationsTitle,
-              onPressed: widget.onNotificationsTap,
-              icon: SizedBox(
-                width: 24,
-                height: 24,
-                child: SvgPicture.asset(
-                  AppIcons.notifications,
-                  width: 24,
-                  height: 24,
-                  colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+            Tooltip(
+              message: l.auNotificationsTitle,
+              child: Semantics(
+                button: true,
+                label: l.auNotificationsTitle,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onNotificationsTap,
+                  child: Center(
+                    child: SvgPicture.asset(
+                      AppIcons.notifications,
+                      width: 24,
+                      height: 24,
+                      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -194,18 +191,13 @@ class _ShellTopBarState extends State<ShellTopBar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l = AppLocalizations.of(context);
-    final extra = theme.extension<Extra>();
-    final greetingColor =
-        extra?.secondaryText ?? theme.colorScheme.onSurfaceVariant;
-    final avatarSize = _controlHeight - 5;
+    final double avatarSize = 40 - 5;
 
     return SafeArea(
       top: true,
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: _gap),
-        // Search pill and bell sit side by side, so they share one backdrop
-        // read; the page body has its own batch.
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         child: LiquidGlassBatch(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -215,29 +207,25 @@ class _ShellTopBarState extends State<ShellTopBar> {
                 height: avatarSize,
                 child: Tooltip(
                   message: l.auProfileTitle,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: widget.onProfileTap,
-                      child: widget.isLoggedIn
-                          ? CachedUserAvatar(
-                              imageUrl: widget.photoUrl,
-                              initials: _avatarInitials(widget.displayName),
-                              size: avatarSize,
-                              backgroundColor: theme.colorScheme.primary
-                                  .withValues(alpha: 0.12),
-                              foregroundColor: theme.colorScheme.primary,
-                            )
-                          : AppIcons.svg(
-                              AppIcons.avatarEmpty,
-                              size: avatarSize,
-                            ),
-                    ),
+                  // Not an InkWell: its ripple is painted on the Material
+                  // BEHIND the child, so an opaque photo covers it entirely.
+                  child: LiquidPress(
+                    semanticLabel: l.auProfileTitle,
+                    onTap: widget.onProfileTap,
+                    child: widget.isLoggedIn
+                        ? CachedUserAvatar(
+                            imageUrl: widget.photoUrl,
+                            initials: _avatarInitials(widget.displayName),
+                            size: avatarSize,
+                            backgroundColor: theme.colorScheme.primary
+                                .withValues(alpha: 0.12),
+                            foregroundColor: theme.colorScheme.primary,
+                          )
+                        : AppIcons.svg(AppIcons.avatarEmpty, size: avatarSize),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               SizedBox(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -247,37 +235,33 @@ class _ShellTopBarState extends State<ShellTopBar> {
                       l.topBarGreeting,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _greetingStyle(theme, greetingColor),
+                      style: theme.textTheme.bodyMedium,
                     ),
                     Text(
                       widget.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _greetingStyle(
-                        theme,
-                        theme.colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: theme.textTheme.bodyMedium,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 16),
               Expanded(
                 child: SizedBox(
-                  height: _controlHeight,
+                  height: 40,
                   child: LiquidGlassLens(
                     style: themedGlassStyle(
                       theme,
                       shape: const LiquidGlassShape.continuousRoundedRectangle(
-                        cornerRadius: _controlHeight,
+                        cornerRadius: 40,
                       ),
                     ),
                     child: _searchField(theme, l),
                   ),
                 ),
               ),
-              const SizedBox(width: _gap),
+              const SizedBox(width: 8),
               _notificationsButton(theme, l),
             ],
           ),

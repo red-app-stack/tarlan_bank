@@ -2487,6 +2487,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Greetings,'**
   String get topBarGreeting;
+
+  /// No description provided for @openAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open an account'**
+  String get openAccountTitle;
+
+  /// No description provided for @openAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a product to see what it offers'**
+  String get openAccountSubtitle;
+
+  /// No description provided for @openAccountBenefits.
+  ///
+  /// In en, this message translates to:
+  /// **'What you get'**
+  String get openAccountBenefits;
+
+  /// No description provided for @openAccountContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get openAccountContinue;
+
+  /// No description provided for @openAccountClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get openAccountClose;
+
+  /// No description provided for @openAccountCurrentTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'For everyday payments and transfers'**
+  String get openAccountCurrentTagline;
+
+  /// No description provided for @openAccountCurrentB1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay and transfer in seconds, around the clock'**
+  String get openAccountCurrentB1;
+
+  /// No description provided for @openAccountCurrentB2.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a card to this account at any time'**
+  String get openAccountCurrentB2;
+
+  /// No description provided for @openAccountCurrentB3.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold money in several currencies'**
+  String get openAccountCurrentB3;
+
+  /// No description provided for @openAccountCurrentB4.
+  ///
+  /// In en, this message translates to:
+  /// **'You only spend what you have: the balance never goes below zero'**
+  String get openAccountCurrentB4;
+
+  /// No description provided for @openAccountDepositTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow your savings at favorable terms'**
+  String get openAccountDepositTagline;
+
+  /// No description provided for @openAccountDepositB1.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate and term are shown before you open'**
+  String get openAccountDepositB1;
+
+  /// No description provided for @openAccountDepositB2.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest is accrued every month'**
+  String get openAccountDepositB2;
+
+  /// No description provided for @openAccountDepositB3.
+  ///
+  /// In en, this message translates to:
+  /// **'Your money is paid out at maturity'**
+  String get openAccountDepositB3;
+
+  /// No description provided for @openAccountDepositB4.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund it from your own accounts in a few taps'**
+  String get openAccountDepositB4;
+
+  /// No description provided for @openAccountCreditTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'A cash loan, online, up to 7,000,000 KZT'**
+  String get openAccountCreditTagline;
+
+  /// No description provided for @openAccountCreditB1.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply online, no branch visit needed'**
+  String get openAccountCreditB1;
+
+  /// No description provided for @openAccountCreditB2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your limit and payment date are clear up front'**
+  String get openAccountCreditB2;
+
+  /// No description provided for @openAccountCreditB3.
+  ///
+  /// In en, this message translates to:
+  /// **'See your debt and available credit in the app'**
+  String get openAccountCreditB3;
+
+  /// No description provided for @openAccountCreditB4.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage it next to your other accounts'**
+  String get openAccountCreditB4;
 }
 
 class _AppLocalizationsDelegate

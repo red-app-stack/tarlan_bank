@@ -1261,4 +1261,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get topBarGreeting => 'Здравствуйте,';
+
+  @override
+  String get openAccountTitle => 'Открыть счёт';
+
+  @override
+  String get openAccountSubtitle => 'Выберите продукт, чтобы увидеть условия';
+
+  @override
+  String get openAccountBenefits => 'Что вы получите';
+
+  @override
+  String get openAccountContinue => 'Продолжить';
+
+  @override
+  String get openAccountClose => 'Закрыть';
+
+  @override
+  String get openAccountCurrentTagline => 'Для ежедневных платежей и переводов';
+
+  @override
+  String get openAccountCurrentB1 =>
+      'Платите и переводите за секунды, круглосуточно';
+
+  @override
+  String get openAccountCurrentB2 => 'Привяжите карту к счёту в любой момент';
+
+  @override
+  String get openAccountCurrentB3 => 'Храните деньги в нескольких валютах';
+
+  @override
+  String get openAccountCurrentB4 =>
+      'Вы тратите только свои деньги: баланс не уходит в минус';
+
+  @override
+  String get openAccountDepositTagline =>
+      'Приумножайте сбережения на выгодных условиях';
+
+  @override
+  String get openAccountDepositB1 => 'Ставка и срок показываются до открытия';
+
+  @override
+  String get openAccountDepositB2 => 'Проценты начисляются каждый месяц';
+
+  @override
+  String get openAccountDepositB3 => 'Деньги выплачиваются по окончании срока';
+
+  @override
+  String get openAccountDepositB4 =>
+      'Пополняйте со своих счетов в пару касаний';
+
+  @override
+  String get openAccountCreditTagline =>
+      'Кредит наличными онлайн до 7 000 000 тенге';
+
+  @override
+  String get openAccountCreditB1 => 'Оформление онлайн, без визита в отделение';
+
+  @override
+  String get openAccountCreditB2 => 'Лимит и дата платежа понятны сразу';
+
+  @override
+  String get openAccountCreditB3 =>
+      'Долг и доступный кредит видны в приложении';
+
+  @override
+  String get openAccountCreditB4 => 'Управляйте им рядом с другими счетами';
 }
