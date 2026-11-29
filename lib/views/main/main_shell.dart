@@ -83,14 +83,6 @@ String lServices(AppLocalizations l) => l.navServices;
 String _tabIcon(int index, bool selected) =>
     selected ? _tabs[index].activeIcon : _tabs[index].icon;
 
-typedef _BottomNavBuilder = Widget Function(
-  _MainShellState shell,
-  ThemeData theme,
-  AppLocalizations l,
-  bool isFullUser,
-  int selected,
-);
-
 /// App shell: one router-driven navigation shell instead of a PageView and a
 /// GetX controller. Each tab owns its own StatefulShellBranch, so nested routes
 /// (e.g. /transfers/phone → /transfers/history) keep their own stack.
@@ -219,68 +211,6 @@ class _MainShellState extends ConsumerState<MainShell> {
     ref.read(shellIndexProvider.notifier).setIndex(index);
   }
 
-  Widget _navItem(
-    int index,
-    int selected,
-    ThemeData theme,
-    AppLocalizations l,
-    bool isFullUser,
-  ) {
-    final isSelected = index == selected;
-    final target = isSelected
-        ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
-    return Tooltip(
-      message: _tabs[index].label(l),
-      child: LiquidPress(
-        semanticLabel: _tabs[index].label(l),
-        onTap: () => _onTap(index, isFullUser),
-        child: SizedBox(
-          child: LiquidGlassLens(
-            style: themedGlassStyle(theme, shape: _navBarShape),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 320),
-              curve: isSelected ? Curves.easeOutBack : Curves.easeInOutCubic,
-              height: 48,
-              width: 90,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  AnimatedScale(
-                    scale: isSelected ? 1.12 : 1.0,
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeOutBack,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SvgPicture.asset(
-                          _tabIcon(index, isSelected),
-                          width: 24,
-                          height: 24,
-                          colorFilter: ColorFilter.mode(
-                            target,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _tabs[index].label(l),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: target,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -323,26 +253,23 @@ class _MainShellState extends ConsumerState<MainShell> {
         ),
         bottomNavigationBar: SafeArea(
           top: false,
-          child: SizedBox(
-            width: double.infinity,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: screenSideMargin / 2),
-                  child: SizedBox(
-                    width: bottomNavWidth(MediaQuery.sizeOf(context).width),
-                    child: _buildGlassSelectionNav(
-                      this,
-                      theme,
-                      l,
-                      isFullUser,
-                      selected,
-                    ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: screenSideMargin / 2),
+                child: SizedBox(
+                  width: MediaQuery.sizeOf(context).width,
+                  child: _buildGlassSelectionNav(
+                    this,
+                    theme,
+                    l,
+                    isFullUser,
+                    selected,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -404,12 +331,15 @@ Widget _buildGlassSelectionNav(
     height: 64,
     inset: 6,
     barStyle: themedGlassStyle(theme, shape: _navBarShape),
-    // Tint only: the bar under it is already frosted.
+    // Bar under it is already frosted; use the gentle, tunable capsule
+    // refraction constants so labels are not distorted.
     capsuleStyle: themedGlassStyle(
       theme,
       shape: _navCapsuleShape,
       accent: theme.colorScheme.primaryContainer,
       blur: 0,
+      refractionIndex: capsuleGlassRefractionIndex,
+      refractionWidth: capsuleGlassRefractionWidth,
     ),
     // A large surface: the barely-there flavour of the soft-body response.
     touch: const LiquidGlassTouch.flexing(LiquidGlassFlex.subtle()),
@@ -465,12 +395,14 @@ class GlassSelectionBar extends StatelessWidget {
                 bottom: inset,
                 width: itemWidth - inset * 2,
                 child: LiquidGlassLens(
-                  // Tint only: the bar under it is already frosted.
+                  // Tint plus gentle, tunable refraction of the bar below.
                   style: themedGlassStyle(
                     theme,
                     shape: _navCapsuleShape,
                     accent: theme.colorScheme.primaryContainer,
                     blur: 0,
+                    refractionIndex: capsuleGlassRefractionIndex,
+                    refractionWidth: capsuleGlassRefractionWidth,
                   ),
                   child: const SizedBox.expand(),
                 ),

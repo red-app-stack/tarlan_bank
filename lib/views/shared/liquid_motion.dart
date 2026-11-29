@@ -5,6 +5,7 @@ import 'package:liquid_glass_easy/liquid_glass_easy.dart'
     show LiquidGlassLens, LiquidGlassStyle, LiquidGlassTouch;
 import 'package:material_ui/material_ui.dart';
 
+
 /// The spring behind every liquid motion in the app. Slightly under-damped
 /// (damping ratio ~0.65): it overshoots by a few percent and settles, which
 /// is what reads as a fluid rather than a mechanical move.
@@ -159,51 +160,56 @@ class _LiquidSelectionBarState extends State<LiquidSelectionBar>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final itemWidth = constraints.maxWidth / widget.count;
+        final itemWidth = (constraints.maxWidth - 64) / widget.count;
         final restWidth = itemWidth - 2 * widget.inset;
         final restHeight = widget.height - 2 * widget.inset;
         return SizedBox(
           width: double.infinity,
           height: widget.height,
-          child: LiquidGlassLens(
-            style: widget.barStyle,
-            touch: widget.touch,
-            child: Stack(
-              alignment: Alignment.centerLeft,
-              children: [
-                AnimatedBuilder(
-                  animation: _position,
-                  builder: (context, _) {
-                    // Item units per second; ~3 while crossing one item.
-                    final speed = _position.velocity.abs();
-                    final stretch = math.min(speed * 0.10, 0.45);
-                    final width = restWidth * (1 + stretch);
-                    final height = restHeight * (1 - stretch * 0.35);
-                    final centerX = (_position.value + 0.5) * itemWidth;
-                    return Positioned(
-                      left: centerX - width / 2,
-                      top: (widget.height - height) / 2,
-                      width: width,
-                      height: height,
-                      child: LiquidGlassLens(
-                        style: widget.capsuleStyle,
-                        child: const SizedBox.expand(),
-                      ),
-                    );
-                  },
+          child: Stack(
+            alignment: Alignment.centerLeft,
+            children: [
+              Center(
+                child: SizedBox(
+                  width: constraints.maxWidth - 64,
+                  child: LiquidGlassLens(
+                    style: widget.barStyle,
+                    touch: widget.touch,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < widget.count; i++)
+                          SizedBox(
+                            width: itemWidth,
+                            height: widget.height,
+                            child: widget.itemBuilder(context, i),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-                Row(
-                  children: [
-                    for (var i = 0; i < widget.count; i++)
-                      SizedBox(
-                        width: itemWidth,
-                        height: widget.height,
-                        child: widget.itemBuilder(context, i),
-                      ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              AnimatedBuilder(
+                animation: _position,
+                builder: (context, _) {
+                  // Item units per second; ~3 while crossing one item.
+                  final speed = _position.velocity.abs();
+                  final stretch = math.min(speed * 0.10, 0.45);
+                  final width = restWidth * (1 + stretch);
+                  final height = restHeight * (1 - stretch * 0.35);
+                  final centerX = (_position.value + 0.5) * itemWidth + 32;
+                  return Positioned(
+                    left: centerX - width / 2,
+                    top: (widget.height - height) / 2,
+                    width: width,
+                    height: height,
+                    child: LiquidGlassLens(
+                      style: widget.capsuleStyle,
+                      child: const SizedBox.expand(),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
         );
       },

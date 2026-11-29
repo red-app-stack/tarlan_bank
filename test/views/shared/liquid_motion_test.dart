@@ -93,19 +93,33 @@ void main() {
     // Bar lens first, capsule lens last.
     final capsule = find.byType(LiquidGlassLens).last;
     final barLeft = tester.getTopLeft(find.byType(LiquidGlassLens).first).dx;
-    // Rest: item width 100, inset 6 => 88 x 52, centred on item 0.
-    expect(tester.getSize(capsule), const Size(88, 52));
-    expect(tester.getCenter(capsule).dx, closeTo(barLeft + 50, 0.01));
+    // User-fixed layout: the 300px nav reserves 32px on each side, so the
+    // bar is 236x64 and each of the 3 item cells is 78.67 wide.
+    expect(
+      tester.getSize(find.byType(LiquidGlassLens).first),
+      const Size(236, 64),
+    );
+    final itemWidth = (300 - 64) / 3;
+    final restWidth = itemWidth - 12;
+    expect(tester.getSize(capsule).width, closeTo(restWidth, 0.01));
+    expect(tester.getSize(capsule).height, 52);
+    expect(
+      tester.getCenter(capsule).dx,
+      closeTo(barLeft + itemWidth / 2, 0.01),
+    );
 
     await tester.pumpWidget(bar(2));
     await tester.pump(const Duration(milliseconds: 60));
     // In flight: longer than at rest, thinner than at rest.
-    expect(tester.getSize(capsule).width, greaterThan(88));
+    expect(tester.getSize(capsule).width, greaterThan(restWidth));
     expect(tester.getSize(capsule).height, lessThan(52));
 
     await tester.pumpAndSettle();
-    expect(tester.getSize(capsule).width, closeTo(88, 0.5));
+    expect(tester.getSize(capsule).width, closeTo(restWidth, 0.5));
     expect(tester.getSize(capsule).height, closeTo(52, 0.5));
-    expect(tester.getCenter(capsule).dx, closeTo(barLeft + 250, 0.5));
+    expect(
+      tester.getCenter(capsule).dx,
+      closeTo(barLeft + 2.5 * itemWidth, 0.5),
+    );
   });
 }

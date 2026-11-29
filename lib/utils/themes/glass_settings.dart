@@ -43,6 +43,12 @@ const double shellGlassBlur = 2.5;
 /// cheapest setup in the efficiency guide: one shared read, no blur pass.
 const double scrollGlassBlur = 0;
 
+/// Gentle refraction for glass stacked on top of other glass (the nav capsule
+/// over the nav bar). The default glass bend distorts the labels underneath;
+/// these values keep only a slight lens edge. Both are tunable here.
+const double capsuleGlassRefractionIndex = 1.0; // 1.02
+const double capsuleGlassRefractionWidth = 0; // 10
+
 /// Light, clear bend at the rim: 1.0 is no bending, 1.02 a clear lens edge.
 const double glassRefractionIndex = 1.04;
 
@@ -81,18 +87,28 @@ Future<void> initGlass() async {
 /// as the background changes, which is exactly what must not happen to glass
 /// that scrolls over the uneven mesh. Pass [blur] explicitly: [shellGlassBlur]
 /// for chrome (the default), [scrollGlassBlur] for body glass.
+/// * Pass [refractionIndex]/[refractionWidth] to tune how hard a lens bends
+///   the pixels behind it. 1.0 and 0 mean no bend — useful for glass stacked on
+///   top of other glass, where a strong lens would distort the labels below.
+///   [magnification] and [dispersion] are exposed for the same reason.
 LiquidGlassStyle themedGlassStyle(
   ThemeData theme, {
   required LiquidGlassShape shape,
   Color? accent,
   double blur = shellGlassBlur,
+  double refractionIndex = glassRefractionIndex,
+  double refractionWidth = glassRefractionWidth,
+  double magnification = 1,
+  double dispersion = 0,
 }) {
   return LiquidGlassStyle(
     shape: shape,
     color: accent ?? theme.colorScheme.primaryContainer,
     blur: blur,
-    refractionIndex: glassRefractionIndex,
-    refractionWidth: glassRefractionWidth,
+    refractionIndex: refractionIndex,
+    refractionWidth: refractionWidth,
+    magnification: magnification,
+    dispersion: dispersion,
     // White lobe: the specular, one arc only (the far side is left to the shade).
     specular: const LiquidGlassLight.specular(
       angle: diagonalGlassLightAngle,

@@ -94,7 +94,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   }
 
   void _openProduct(String type) =>
-      navigateTo(context, Routes.accountsCreate, arguments: {'extra': type});
+      navigateTo(context, Routes.createAccount, arguments: {'extra': type});
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +271,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     return GestureDetector(
       onTap: () {
         ref.read(selectedCardProvider.notifier).select(card);
-        navigateTo(context, Routes.accountsDetails);
+        navigateTo(context, Routes.cardDetails);
       },
       child: TweenAnimationBuilder<double>(
         key: ValueKey(card.number),

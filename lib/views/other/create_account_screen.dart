@@ -154,7 +154,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
       ref.invalidate(accountsProvider);
       _snack(true, null, product: productLabel(l, widget.accountType));
       if (mounted) {
-        await navigateTo(context, Routes.accounts);
+        await navigateToMainTab(context, Routes.home);
       }
     } on AppFailure catch (e) {
       _snack(false, e.message, product: productLabel(l, widget.accountType));

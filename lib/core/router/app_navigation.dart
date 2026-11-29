@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tarlan_bank/core/router/routes.dart'
-    show Routes, shellOverlayMarker;
+    show Routes, shellOverlayMarker, shellOverlayRoutes;
 import 'package:tarlan_bank/core/router/shell_index_provider.dart';
 
 /// Root navigator shared with GoRouter. All navigation goes through go_router;
@@ -20,8 +20,6 @@ const _aliases = {
   Routes.qrTransfer: Routes.qr,
   Routes.transferHistory: Routes.transfersHistory,
   Routes.transferDetails: Routes.transfersDetails,
-  Routes.createAccount: Routes.accountsCreate,
-  Routes.cardDetails: Routes.accountsDetails,
   Routes.securitySettings: Routes.menuSecurity,
   Routes.investments: Routes.menuInvestments,
   Routes.changePassword: Routes.menuChangePassword,
@@ -30,7 +28,7 @@ const _aliases = {
 
 String _location(String route, Object? arguments) {
   final mapped = _aliases[route] ?? route;
-  if (mapped == Routes.accountsCreate &&
+  if (mapped == Routes.createAccount &&
       arguments is Map &&
       arguments['extra'] != null) {
     return '$mapped?type=${Uri.encodeComponent(arguments['extra'].toString())}';
@@ -51,9 +49,9 @@ Future<void> navigateToGlobal(String route, {Object? arguments}) async {
   final router = _router;
   if (router == null) return;
   final location = _location(route, arguments);
-  // Profile/chatbot are overlay routes outside the shell: push so the branch
-  // index and shell state underneath stay intact.
-  if (location == Routes.profile || location == Routes.chatbot) {
+  // Overlay destinations: push so the screen that opened them stays under
+  // Back instead of reconstructing a stale parent route.
+  if (shellOverlayRoutes.contains(location)) {
     router.push(location, extra: const {shellOverlayMarker: true});
     return;
   }

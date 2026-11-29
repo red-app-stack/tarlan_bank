@@ -89,12 +89,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   List<GlassGridItem> _available(AppLocalizations l) => [
     ..._widgets(l),
     GlassGridItem(
-      id: 'accounts',
-      iconPath: AppIcons.accounts,
-      title: l.navAccounts,
-      onTap: () => _open(Routes.accounts),
-    ),
-    GlassGridItem(
       id: 'qr',
       iconPath: AppIcons.qr,
       title: l.bankQr,

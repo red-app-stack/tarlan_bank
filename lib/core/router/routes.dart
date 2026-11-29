@@ -8,7 +8,8 @@ class Routes {
   /// Top-level screens outside the shell.
   static const payments = '/payments';
   static const transfers = '/transfers';
-  static const accounts = '/accounts';
+  static const cardDetails = '/cardDetails';
+  static const createAccount = '/createAccount';
 
   /// Nested routes inside the shell branches.
   static const paymentsHistory = '/payments/history';
@@ -18,8 +19,6 @@ class Routes {
   static const transfersConvert = '/transfers/convert';
   static const transfersHistory = '/transfers/history';
   static const transfersDetails = '/transfers/details';
-  static const accountsCreate = '/accounts/create';
-  static const accountsDetails = '/accounts/details';
   static const menuSecurity = '/menu/security';
   static const menuInvestments = '/menu/investments';
   static const menuProfile = '/menu/profile';
@@ -51,12 +50,9 @@ class Routes {
   static const chatbot = '/chatbot';
   static const profile = '/profile';
 
-  static const cardDetails = '/cardDetails';
-
   static const paymentHistory = '/paymentHistory';
   static const transferHistory = '/transferHistory';
   static const transferDetails = '/transferDetails';
-  static const createAccount = '/createAccount';
   static const investments = '/investments';
   static const changePassword = '/changePassword';
   static const linkedAccounts = '/linkedAccounts';
@@ -79,6 +75,15 @@ bool isShellOverlayPush(Object? extra) =>
 
 /// Shell chrome is shown on every branch root, including the QR tab.
 const branchRootLocations = {Routes.home, Routes.qr, Routes.menu};
+
+/// Pushed over the current screen so Back returns to the opening surface
+/// instead of rebuilding a parent route that may be stale.
+const shellOverlayRoutes = {
+  Routes.profile,
+  Routes.chatbot,
+  Routes.cardDetails,
+  Routes.createAccount,
+};
 
 bool showShellTopBarFor(String location) =>
     branchRootLocations.contains(location);

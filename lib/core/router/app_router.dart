@@ -12,7 +12,7 @@ import 'package:tarlan_bank/core/router/app_navigation.dart'
 import 'package:tarlan_bank/core/router/face_gate.dart';
 import 'package:tarlan_bank/core/router/pin_gate.dart';
 import 'package:tarlan_bank/core/router/routes.dart'
-    show Routes, isShellOverlayPush;
+    show Routes, isShellOverlayPush, shellOverlayRoutes;
 import 'package:tarlan_bank/core/router/shell_index_provider.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 import 'package:tarlan_bank/features/auth/providers/face_gate_provider.dart';
@@ -28,7 +28,6 @@ import 'package:tarlan_bank/views/auth/verification_link_screen.dart';
 import 'package:tarlan_bank/views/main/home_screen.dart';
 import 'package:tarlan_bank/views/main/main_shell.dart';
 import 'package:tarlan_bank/views/main/menu_screen.dart';
-import 'package:tarlan_bank/views/main/accounts_screen.dart';
 import 'package:tarlan_bank/views/main/payments_screen.dart';
 import 'package:tarlan_bank/views/main/transfers_screen.dart';
 import 'package:tarlan_bank/views/other/card_details_screen.dart';
@@ -159,7 +158,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Cold/deep link to an overlay: land on the shell first, then let
       // MainShell push the overlay so the branch underneath is preserved.
       if (level == AccessLevel.full &&
-          (location == Routes.profile || location == Routes.chatbot) &&
+          shellOverlayRoutes.contains(location) &&
           !isShellOverlayPush(state.extra)) {
         ref.read(pendingOverlayRouteProvider.notifier).request(location);
         return Routes.home;
@@ -388,25 +387,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Create-account and card details are flat top-level destinations.
+      // Pushed as overlays so Back returns to the grid/menu tile that opened
+      // them, not a stale parent screen.
       GoRoute(
-        path: Routes.accounts,
-        builder: (_, _) => AccountsScreen(),
-        routes: [
-          GoRoute(
-            path: 'create',
-            pageBuilder: (_, state) => _nestedPage(
-              key: state.pageKey,
-              child: CreateAccountScreen(
-                accountType: state.uri.queryParameters['type'] ?? 'card',
-              ),
-            ),
+        path: Routes.createAccount,
+        pageBuilder: (_, state) => _nestedPage(
+          key: state.pageKey,
+          child: CreateAccountScreen(
+            accountType: state.uri.queryParameters['type'] ?? 'card',
           ),
-          GoRoute(
-            path: 'details',
-            pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: CardDetailsScreen()),
-          ),
-        ],
+        ),
+      ),
+      GoRoute(
+        path: Routes.cardDetails,
+        pageBuilder: (_, state) =>
+            _nestedPage(key: state.pageKey, child: CardDetailsScreen()),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

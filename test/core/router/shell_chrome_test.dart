@@ -10,6 +10,16 @@ void main() {
       expect(showShellTopBarFor(Routes.qr), isTrue);
     });
 
+    test('create-account and card details are flat overlays', () {
+      expect(Routes.cardDetails, isNot(contains('/accounts')));
+      expect(Routes.cardDetails.startsWith('/'), isTrue);
+      expect(Routes.createAccount, isNot(contains('/accounts')));
+      expect(shellOverlayRoutes, contains(Routes.cardDetails));
+      expect(shellOverlayRoutes, contains(Routes.createAccount));
+      expect(showShellTopBarFor(Routes.cardDetails), isFalse);
+      expect(showShellTopBarFor(Routes.createAccount), isFalse);
+    });
+
     test('hidden on every nested screen from all branches', () {
       const nested = [
         Routes.paymentsHistory,
@@ -19,8 +29,7 @@ void main() {
         Routes.transfersConvert,
         Routes.transfersHistory,
         Routes.transfersDetails,
-        Routes.accountsCreate,
-        Routes.accountsDetails,
+        Routes.cardDetails,
         Routes.menuSecurity,
         Routes.menuInvestments,
         Routes.menuChangePassword,

@@ -78,7 +78,7 @@ void main() {
   group('auth intent', () {
     test('remembered for protected targets when signed out or guest', () {
       expect(
-        shouldRememberAuthIntent(AccessLevel.signedOut, Routes.accounts),
+        shouldRememberAuthIntent(AccessLevel.signedOut, Routes.createAccount),
         isTrue,
       );
       expect(
@@ -94,11 +94,11 @@ void main() {
       );
       expect(shouldRememberAuthIntent(AccessLevel.guest, Routes.home), isFalse);
       expect(
-        shouldRememberAuthIntent(AccessLevel.full, Routes.accounts),
+        shouldRememberAuthIntent(AccessLevel.full, Routes.createAccount),
         isFalse,
       );
       expect(
-        shouldRememberAuthIntent(AccessLevel.loading, Routes.accounts),
+        shouldRememberAuthIntent(AccessLevel.loading, Routes.createAccount),
         isFalse,
       );
     });

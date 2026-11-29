@@ -16,8 +16,8 @@ void main() {
 
     test('accepts target key and preserves query parameters', () {
       expect(
-        notificationRouteFrom({'target': '${Routes.accountsCreate}?type=card'}),
-        '${Routes.accountsCreate}?type=card',
+        notificationRouteFrom({'target': '${Routes.createAccount}?type=card'}),
+        '${Routes.createAccount}?type=card',
       );
     });
 

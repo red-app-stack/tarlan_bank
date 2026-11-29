@@ -101,7 +101,7 @@ class AccountsStrip extends ConsumerWidget {
                                 expiry,
                               ),
                             );
-                        navigateTo(context, Routes.accountsDetails);
+                        navigateTo(context, Routes.cardDetails);
                       },
                     );
                   },

@@ -33,11 +33,6 @@ class MenuScreen extends ConsumerWidget {
           title: l.securitySettings,
           routeArg: Routes.securitySettings,
         ),
-        MenuItem(
-          icon: AppIcons.accounts,
-          title: l.navAccounts,
-          routeArg: Routes.accounts,
-        ),
       ],
     ),
     MenuSection(
@@ -114,8 +109,6 @@ class MenuScreen extends ConsumerWidget {
           navigateTo(context, Routes.securitySettings);
         case Routes.chatbot:
           navigateTo(context, Routes.chatbot);
-        case Routes.accounts:
-          navigateTo(context, Routes.accounts);
         case Routes.investments:
           navigateTo(context, Routes.investments);
         case null:

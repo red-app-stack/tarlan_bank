@@ -92,7 +92,7 @@ void main() {
     });
 
     test('keeps a real destination, including its query string', () {
-      const target = '/accounts/create?type=card';
+      const target = '/createAccount?type=card';
       expect(resumablePinTarget(target), target);
       expect(
         Uri.parse(pinRouteFor(location: target)).queryParameters['target'],
@@ -107,7 +107,7 @@ void main() {
         loadingExitFor(
           authLevel: AccessLevel.full,
           gate: PinGateStatus.checking,
-          target: Routes.accounts,
+          target: Routes.createAccount,
         ),
         isNull,
       );
@@ -115,7 +115,7 @@ void main() {
         loadingExitFor(
           authLevel: AccessLevel.loading,
           gate: PinGateStatus.locked,
-          target: Routes.accounts,
+          target: Routes.createAccount,
         ),
         isNull,
       );
@@ -155,17 +155,17 @@ void main() {
         loadingExitFor(
           authLevel: AccessLevel.full,
           gate: PinGateStatus.locked,
-          target: Routes.accounts,
+          target: Routes.createAccount,
         )!,
       );
       expect(locked.path, Routes.codeEntering);
-      expect(locked.queryParameters['target'], Routes.accounts);
+      expect(locked.queryParameters['target'], Routes.createAccount);
 
       final setup = Uri.parse(
         loadingExitFor(
           authLevel: AccessLevel.full,
           gate: PinGateStatus.needsSetup,
-          target: Routes.accounts,
+          target: Routes.createAccount,
         )!,
       );
       expect(setup.queryParameters['mode'], 'create');

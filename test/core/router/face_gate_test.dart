@@ -28,7 +28,7 @@ void main() {
 
     test('real destinations survive, including their query string', () {
       expect(resumableFaceTarget('/transfers'), '/transfers');
-      const target = '/accounts/create?type=card';
+      const target = '/createAccount?type=card';
       expect(resumableFaceTarget(target), target);
       expect(Uri.parse(faceRouteFor(target)).queryParameters['target'], target);
     });
@@ -86,7 +86,7 @@ void main() {
 
     test('protected routes always challenge', () {
       expect(faceExempt(Routes.transfers), isFalse);
-      expect(faceExempt(Routes.accounts), isFalse);
+      expect(faceExempt(Routes.createAccount), isFalse);
     });
   });
 }
