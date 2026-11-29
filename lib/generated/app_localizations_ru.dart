@@ -1327,4 +1327,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openAccountCreditB4 => 'Управляйте им рядом с другими счетами';
+
+  @override
+  String get profilePictureAdd => 'Добавить фото профиля';
+
+  @override
+  String get profilePictureEdit => 'Изменить фото профиля';
+
+  @override
+  String get profilePictureOptional =>
+      'Фото необязательно — можно добавить позже';
+
+  @override
+  String get profilePictureUpdated => 'Фото профиля обновлено';
+
+  @override
+  String get profilePictureRemove => 'Удалить фото';
+
+  @override
+  String get profilePictureRemoved => 'Фото профиля удалено';
+
+  @override
+  String get profilePictureFailed => 'Не удалось обновить фото профиля';
 }

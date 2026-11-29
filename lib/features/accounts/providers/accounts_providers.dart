@@ -13,10 +13,10 @@ final accountsRepositoryProvider = Provider<AccountsRepository>((ref) {
   return FirestoreAccountsRepository();
 });
 
-/// Realtime accounts of the signed-in user; empty when signed out.
+/// Realtime accounts of the signed-in user; empty when signed out or a guest.
 final accountsProvider = StreamProvider<List<Account>>((ref) {
   final user = ref.watch(currentUserProvider);
-  if (user == null) return Stream.value(const []);
+  if (user == null || user.isAnonymous) return Stream.value(const []);
   final repo = ref.watch(accountsRepositoryProvider);
   final backfilled = <String>{};
   return repo.watchAccounts(user.uid).map((accounts) {
@@ -28,9 +28,9 @@ final accountsProvider = StreamProvider<List<Account>>((ref) {
   });
 });
 
-/// Realtime cards of the signed-in user; empty when signed out.
+/// Realtime cards of the signed-in user; empty when signed out or a guest.
 final cardsProvider = StreamProvider<List<BankCard>>((ref) {
   final user = ref.watch(currentUserProvider);
-  if (user == null) return Stream.value(const []);
+  if (user == null || user.isAnonymous) return Stream.value(const []);
   return ref.watch(accountsRepositoryProvider).watchCards(user.uid);
 });

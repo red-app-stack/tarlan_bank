@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// inside the shell must NOT add a second outer inset of their own. Top-level
 /// routes (pushed outside the shell) apply it directly to their body.
 const EdgeInsets screenPadding = EdgeInsets.symmetric(
-  horizontal: 0,
+  horizontal: 32,
   vertical: 0,
 );
 

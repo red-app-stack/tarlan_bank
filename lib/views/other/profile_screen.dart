@@ -3,15 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
+import 'package:tarlan_bank/core/errors/app_failure.dart';
 import 'package:tarlan_bank/core/utils/phone_number.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
+import 'package:tarlan_bank/features/auth/providers/profile_picture_provider.dart';
 import 'package:tarlan_bank/features/transactions/data/transaction_model.dart'
     show BankTransaction, TransactionType;
 import 'package:tarlan_bank/features/transactions/providers/transactions_providers.dart';
 import 'package:tarlan_bank/generated/app_localizations.dart';
 import 'package:tarlan_bank/views/shared/custom_card.dart';
+import 'package:tarlan_bank/views/shared/app_snack_bar.dart';
 import 'package:tarlan_bank/views/shared/formatters.dart';
 import 'package:tarlan_bank/views/shared/list_item.dart';
+import 'package:tarlan_bank/views/shared/profile_picture_avatar.dart';
 import 'package:tarlan_bank/views/shared/shared_classes.dart';
 import 'package:tarlan_bank/views/shared/widgets.dart';
 import 'package:tarlan_bank/views/shared/app_icons.dart';
@@ -123,6 +127,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ];
   }
 
+  Future<void> _removePhoto(String oldUrl) async {
+    final l = AppLocalizations.of(context);
+    try {
+      await ref.read(profilePictureServiceProvider).remove(previousUrl: oldUrl);
+      await evictProfilePictureCache(oldUrl);
+      if (!mounted) return;
+      ref.invalidate(userProfileProvider);
+      showAppSnackBar(context, message: l.profilePictureRemoved);
+    } on AppFailure catch (e) {
+      if (!mounted) return;
+      showAppSnackBar(context, message: e.message, title: l.error);
+    } catch (_) {
+      if (!mounted) return;
+      showAppSnackBar(context, message: l.profilePictureFailed, title: l.error);
+    }
+  }
+
   bool showNotification(String icon) => false;
 
   @override
@@ -155,7 +176,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
-              padding: screenPadding,
+              padding: screenPadding.copyWith(top: shellTopBarExtraTop),
               child: Column(
                 spacing: 16,
                 children: [
@@ -168,6 +189,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         theme,
                         size,
                         photoUrl: photoUrl,
+                        avatar: ProfilePictureAvatar(
+                          photoUrl: photoUrl,
+                          fullName: fullName,
+                          size: 96,
+                        ),
+                        footer: photoUrl.isEmpty
+                            ? null
+                            : TextButton.icon(
+                                onPressed: () => _removePhoto(photoUrl),
+                                icon: AppIcons.svg(
+                                  AppIcons.clear,
+                                  size: 16,
+                                  color: theme.colorScheme.error,
+                                ),
+                                label: Text(
+                                  l.profilePictureRemove,
+                                  style: TextStyle(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
                   ),

@@ -168,10 +168,24 @@ class FirebaseAuthRepository implements AuthRepository {
       if (user == null) {
         throw const AuthFailure('Google sign-in returned no user');
       }
-      // Rules require a profile string for phoneNumber; Google never shares
-      // one. Empty string satisfies the invariant and disables phone lookup.
-      await _ensureProfile(user, photoUrl: account.photoUrl);
+      // authStateChanges can emit before Firestore sees the new identity.
+      // Mint a fresh token so the profile read after login is authorised.
+      await user.reload();
+      await user.getIdToken(true);
       return _mapUser(user)!;
+    } catch (e) {
+      throw mapFirebaseError(e);
+    }
+  }
+
+  @override
+  Future<void> ensureProfileAfterLogin() async {
+    final user = _auth.currentUser;
+    if (user == null || user.isAnonymous) {
+      throw const AuthFailure('Sign in before setting up your profile');
+    }
+    try {
+      await _ensureProfile(user, photoUrl: user.photoURL);
     } catch (e) {
       throw mapFirebaseError(e);
     }
@@ -203,8 +217,10 @@ class FirebaseAuthRepository implements AuthRepository {
       }
       return;
     }
+    // Only backfill a MISSING picture. Never overwrite a photo the user
+    // picked (an R2 URL) with the provider's competing photo on later logins.
     final existing = snap.data()?['profilePictureUrl'] as String?;
-    if (existing != url) {
+    if ((existing == null || existing.isEmpty) && url.isNotEmpty) {
       await ref.update({
         'profilePictureUrl': url,
         'updatedAt': FieldValue.serverTimestamp(),

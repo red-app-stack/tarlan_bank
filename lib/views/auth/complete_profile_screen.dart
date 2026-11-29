@@ -13,6 +13,7 @@ import 'package:tarlan_bank/features/auth/data/password_validation.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 import 'package:tarlan_bank/generated/app_localizations.dart';
 import 'package:tarlan_bank/views/shared/auth_text_field.dart';
+import 'package:tarlan_bank/views/shared/profile_picture_avatar.dart';
 
 /// Completion step for Google sign-in (and for existing accounts that an app
 /// update left with missing profile fields). Same fields as registration, but
@@ -37,6 +38,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   bool _obscure = true;
   bool _busy = false;
   String? _error;
+  bool _prefilledFromStream = false;
 
   @override
   void initState() {
@@ -77,6 +79,11 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
             email: _email.text.trim(),
             password: _password.text.isEmpty ? null : _password.text,
           );
+      // Profile exists now and the session is confirmed: allow reads.
+      final uid = ref.read(authRepositoryProvider).currentUser?.uid;
+      if (uid != null) {
+        ref.read(profileSessionUidProvider.notifier).confirm(uid);
+      }
       if (!mounted) return;
       final target =
           GoRouterState.of(context).uri.queryParameters['target'] ??
@@ -96,6 +103,16 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l = AppLocalizations.of(context);
+    // The profile snapshot may arrive after initState (it is gated until the
+    // login flow confirms the uid). Fill once, never overwrite user edits.
+    ref.listen(userProfileProvider, (previous, next) {
+      final profile = next.value;
+      if (profile == null || _prefilledFromStream) return;
+      _prefilledFromStream = true;
+      if (_name.text.isEmpty) _name.text = profile.fullName;
+      if (_phone.text.isEmpty) _phone.text = profile.phoneNumber;
+      if (_email.text.isEmpty) _email.text = profile.email;
+    });
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -130,7 +147,27 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: ProfilePictureAvatar(
+                            // Google may already have supplied a photo; the
+                            // server leaves non-R2 URLs alone on replacement.
+                            photoUrl:
+                                ref.watch(userProfileProvider).value?.photoUrl ??
+                                '',
+                            fullName: _name.text,
+                            size: 88,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l.profilePictureOptional,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
                         AuthTextField(
                           label: l.fullName,
                           controller: _name,

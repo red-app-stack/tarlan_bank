@@ -52,6 +52,11 @@ class StubAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> ensureProfileAfterLogin() async {
+    throw const AuthFailure('Auth backend not configured yet');
+  }
+
+  @override
   Future<bool> isProfileComplete(String uid) async {
     throw const AuthFailure('Auth backend not configured yet');
   }

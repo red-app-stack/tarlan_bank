@@ -143,7 +143,7 @@ class MenuScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           // MainShell supplies the 32/16 inset; only the floating top bar
           // needs extra clearance here.
-          padding: const EdgeInsets.only(
+          padding: screenPadding.copyWith(
             top: shellTopBarExtraTop,
             bottom: kBottomNavigationBarHeight * 2,
           ),

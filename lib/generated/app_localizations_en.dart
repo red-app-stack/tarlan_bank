@@ -1324,4 +1324,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openAccountCreditB4 => 'Manage it next to your other accounts';
+
+  @override
+  String get profilePictureAdd => 'Add a profile photo';
+
+  @override
+  String get profilePictureEdit => 'Change profile photo';
+
+  @override
+  String get profilePictureOptional =>
+      'A photo is optional — you can add one later';
+
+  @override
+  String get profilePictureUpdated => 'Profile photo updated';
+
+  @override
+  String get profilePictureRemove => 'Remove photo';
+
+  @override
+  String get profilePictureRemoved => 'Profile photo removed';
+
+  @override
+  String get profilePictureFailed => 'Could not update the profile photo';
 }

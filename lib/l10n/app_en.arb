@@ -495,5 +495,12 @@
   "openAccountCreditB1": "Apply online, no branch visit needed",
   "openAccountCreditB2": "Your limit and payment date are clear up front",
   "openAccountCreditB3": "See your debt and available credit in the app",
-  "openAccountCreditB4": "Manage it next to your other accounts"
+  "openAccountCreditB4": "Manage it next to your other accounts",
+  "profilePictureAdd": "Add a profile photo",
+  "profilePictureEdit": "Change profile photo",
+  "profilePictureOptional": "A photo is optional — you can add one later",
+  "profilePictureUpdated": "Profile photo updated",
+  "profilePictureRemove": "Remove photo",
+  "profilePictureRemoved": "Profile photo removed",
+  "profilePictureFailed": "Could not update the profile photo"
 }

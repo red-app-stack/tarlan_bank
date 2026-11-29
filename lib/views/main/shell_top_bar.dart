@@ -194,78 +194,93 @@ class _ShellTopBarState extends State<ShellTopBar> {
     final double avatarSize = 40 - 5;
 
     return SafeArea(
-      top: true,
+      top: false,
       bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        child: LiquidGlassBatch(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: avatarSize,
-                height: avatarSize,
-                child: Tooltip(
-                  message: l.auProfileTitle,
-                  // Not an InkWell: its ripple is painted on the Material
-                  // BEHIND the child, so an opaque photo covers it entirely.
-                  child: LiquidPress(
-                    semanticLabel: l.auProfileTitle,
-                    onTap: widget.onProfileTap,
-                    child: widget.isLoggedIn
-                        ? CachedUserAvatar(
-                            imageUrl: widget.photoUrl,
-                            initials: _avatarInitials(widget.displayName),
-                            size: avatarSize,
-                            backgroundColor: theme.colorScheme.primary
-                                .withValues(alpha: 0.12),
-                            foregroundColor: theme.colorScheme.primary,
-                          )
-                        : AppIcons.svg(AppIcons.avatarEmpty, size: avatarSize),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.topBarGreeting,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    Text(
-                      widget.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: SizedBox(
-                  height: 40,
-                  child: LiquidGlassLens(
-                    style: themedGlassStyle(
-                      theme,
-                      shape: const LiquidGlassShape.continuousRoundedRectangle(
-                        cornerRadius: 40,
+      child: Column(
+        children: [
+          ColoredBox(
+            color: theme.colorScheme.surface.withValues(alpha: .0),
+            child: SizedBox(
+              height: MediaQuery.paddingOf(context).top,
+              width: double.infinity,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+            child: LiquidGlassBatch(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: avatarSize,
+                    height: avatarSize,
+                    child: Tooltip(
+                      message: l.auProfileTitle,
+                      // Not an InkWell: its ripple is painted on the Material
+                      // BEHIND the child, so an opaque photo covers it entirely.
+                      child: LiquidPress(
+                        semanticLabel: l.auProfileTitle,
+                        onTap: widget.onProfileTap,
+                        child: widget.isLoggedIn
+                            ? CachedUserAvatar(
+                                imageUrl: widget.photoUrl,
+                                initials: _avatarInitials(widget.displayName),
+                                size: avatarSize,
+                                backgroundColor: theme.colorScheme.primary
+                                    .withValues(alpha: 0.12),
+                                foregroundColor: theme.colorScheme.primary,
+                              )
+                            : AppIcons.svg(
+                                AppIcons.avatarEmpty,
+                                size: avatarSize,
+                              ),
                       ),
                     ),
-                    child: _searchField(theme, l),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.topBarGreeting,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        Text(
+                          widget.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: SizedBox(
+                      height: 40,
+                      child: LiquidGlassLens(
+                        style: themedGlassStyle(
+                          theme,
+                          shape:
+                              const LiquidGlassShape.continuousRoundedRectangle(
+                                cornerRadius: 40,
+                              ),
+                        ),
+                        child: _searchField(theme, l),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _notificationsButton(theme, l),
+                ],
               ),
-              const SizedBox(width: 8),
-              _notificationsButton(theme, l),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

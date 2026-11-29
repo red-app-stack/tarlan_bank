@@ -84,7 +84,8 @@ class AppIcons {
   static const String chatRestart = 'assets/icons/chat/restart_square.svg';
   static const String chatSend = 'assets/icons/chat/send.svg';
 
-  // ── BRAND (payment marks) ────────────────────────────────────
+  // ── BRAND (app mark + payment marks) ─────────────────────────
+  static const String appLogo = 'assets/icons/icon.svg';
   static const String visa = 'assets/icons/brand/visa.svg';
   static const String googlePay = 'assets/icons/brand/google_pay.svg';
 

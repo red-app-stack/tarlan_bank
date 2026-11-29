@@ -9,6 +9,7 @@ import 'package:tarlan_bank/features/auth/providers/account_deletion.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 import 'package:tarlan_bank/features/auth/providers/reauth_provider.dart';
 import 'package:tarlan_bank/generated/app_localizations.dart';
+import 'package:tarlan_bank/views/shared/app_icons.dart';
 
 /// Minimal Firebase re-confirmation for a sensitive action that hit
 /// `requires-recent-login`. Deliberately NOT the normal login: no PIN, no face,
@@ -137,11 +138,7 @@ class _ReauthScreenState extends ConsumerState<ReauthScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(
-                        Icons.account_balance_rounded,
-                        size: 64,
-                        color: theme.colorScheme.primary,
-                      ),
+                      AppIcons.svg(AppIcons.appLogo, size: 64),
                       const SizedBox(height: 12),
                       Text(
                         l.appName,

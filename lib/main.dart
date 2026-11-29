@@ -21,7 +21,11 @@ import 'core/router/routes.dart' show Routes;
 import 'core/services/app_services.dart';
 import 'core/theme/theme_settings.dart';
 import 'features/auth/providers/auth_providers.dart'
-    show authRepositoryProvider, userProfileProvider;
+    show
+        authRepositoryProvider,
+        authStateProvider,
+        profileSessionUidProvider,
+        userProfileProvider;
 import 'features/auth/providers/email_link_provider.dart';
 import 'generated/app_localizations.dart';
 import 'utils/themes/app_theme.dart';
@@ -71,11 +75,26 @@ class _TarlanBankAppState extends ConsumerState<TarlanBankApp> {
   ProviderSubscription<AsyncValue<Uri>>? _emailLinkSub;
   ProviderSubscription<AsyncValue<RemoteMessage>>? _notificationSub;
   ProviderSubscription? _profileSub;
+  ProviderSubscription? _bootSub;
   bool _recoveringProfile = false;
+  bool _bootSessionResolved = false;
 
   @override
   void initState() {
     super.initState();
+    // Cold start with a persisted session: the ID token is already loaded, so
+    // this is the one safe moment to enable profile reads without an explicit
+    // login flow. Until the first settled auth event, no users/{uid} listener.
+    _bootSub = ref.listenManual(authStateProvider, (previous, next) {
+      // Riverpod 3 listener values are plain AsyncData: AsyncResult getters
+      // such as hasValue do not exist on them at runtime.
+      if (_bootSessionResolved || next is! AsyncData) return;
+      _bootSessionResolved = true;
+      final user = next.value;
+      if (user != null && !user.isAnonymous) {
+        ref.read(profileSessionUidProvider.notifier).confirm(user.uid);
+      }
+    });
     // listenManual lives for the whole app lifetime and is not re-subscribed
     // on rebuild (kitaphub pattern).
     _emailLinkSub = ref.listenManual(emailLinkUriProvider, (previous, next) {
@@ -117,11 +136,13 @@ class _TarlanBankAppState extends ConsumerState<TarlanBankApp> {
       await navigateResetGlobal(Routes.login);
       if (!mounted) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final context = rootNavigatorKey.currentContext;
-        if (context == null || !context.mounted) return;
-        final l = AppLocalizations.of(context);
+        // The Navigator's own context has no Overlay ancestor: use the
+        // OverlayState's context, which is where showAppSnackBar inserts.
+        final overlayContext = rootNavigatorKey.currentState?.overlay?.context;
+        if (overlayContext == null || !overlayContext.mounted) return;
+        final l = AppLocalizations.of(overlayContext);
         showAppSnackBar(
-          context,
+          overlayContext,
           title: l.errorGeneric,
           message: l.dataRecoveryMessage,
           fromTop: true,
@@ -136,6 +157,7 @@ class _TarlanBankAppState extends ConsumerState<TarlanBankApp> {
 
   @override
   void dispose() {
+    _bootSub?.close();
     _profileSub?.close();
     _emailLinkSub?.close();
     _notificationSub?.close();

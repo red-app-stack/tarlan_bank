@@ -41,10 +41,37 @@ final isFullUserProvider = Provider<bool>((ref) {
   return user != null && !user.isAnonymous;
 });
 
+/// Uid whose profile the app is allowed to read. Firebase Auth can emit a
+/// user before the new ID token has reached Firestore; a snapshot opened in
+/// that window gets PERMISSION_DENIED and surfaces as "Access denied" on the
+/// login screen. Stays null during a sign-in flow and is set only once the
+/// flow has confirmed the session (or once a persisted session is observed on
+/// cold start).
+final profileSessionUidProvider =
+    NotifierProvider<ProfileSessionUidNotifier, String?>(
+      ProfileSessionUidNotifier.new,
+    );
+
+class ProfileSessionUidNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  /// Public setter: login flows call it once the session is confirmed.
+  void confirm(String? uid) => state = uid;
+}
+
 /// Realtime `users/{uid}` profile; null for guests and signed-out users.
+/// Never opens a Firestore listener until the login flow has confirmed the
+/// session for THIS uid — see [profileSessionUidProvider].
 final userProfileProvider = StreamProvider<UserProfile?>((ref) {
+  final allowedUid = ref.watch(profileSessionUidProvider);
   final user = ref.watch(currentUserProvider);
-  if (user == null || user.isAnonymous) return Stream.value(null);
+  if (allowedUid == null ||
+      user == null ||
+      user.isAnonymous ||
+      user.uid != allowedUid) {
+    return Stream.value(null);
+  }
   return tarlanFirestore()
       .collection('users')
       .doc(user.uid)

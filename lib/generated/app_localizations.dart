@@ -2607,6 +2607,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage it next to your other accounts'**
   String get openAccountCreditB4;
+
+  /// No description provided for @profilePictureAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a profile photo'**
+  String get profilePictureAdd;
+
+  /// No description provided for @profilePictureEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get profilePictureEdit;
+
+  /// No description provided for @profilePictureOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo is optional — you can add one later'**
+  String get profilePictureOptional;
+
+  /// No description provided for @profilePictureUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get profilePictureUpdated;
+
+  /// No description provided for @profilePictureRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get profilePictureRemove;
+
+  /// No description provided for @profilePictureRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get profilePictureRemoved;
+
+  /// No description provided for @profilePictureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the profile photo'**
+  String get profilePictureFailed;
 }
 
 class _AppLocalizationsDelegate

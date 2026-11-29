@@ -396,17 +396,20 @@ Widget buildUserCard(
   Size size, {
   String? photoUrl,
   String? subtitle,
+  Widget? avatar,
+  Widget? footer,
 }) {
   final initials = getInitials(fullName);
   return Column(
     children: [
-      CachedUserAvatar(
-        imageUrl: photoUrl ?? '',
-        initials: initials,
-        size: 96,
-        backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
-        foregroundColor: theme.colorScheme.primary,
-      ),
+      avatar ??
+          CachedUserAvatar(
+            imageUrl: photoUrl ?? '',
+            initials: initials,
+            size: 96,
+            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
+            foregroundColor: theme.colorScheme.primary,
+          ),
       SizedBox(height: size.height * 0.02),
       Text(
         fullName,
@@ -425,6 +428,7 @@ Widget buildUserCard(
           ),
         ),
       ],
+      ?footer,
     ],
   );
 }

@@ -2,12 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter_svg/svg.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart'
-    show LiquidGlassFlex, LiquidGlassLens, LiquidGlassShape, LiquidGlassTouch;
+    show LiquidGlassLens, LiquidGlassShape;
 import 'package:material_ui/material_ui.dart';
 
 import '../../utils/themes/glass_settings.dart';
 
 import 'package:tarlan_bank/views/shared/app_icons.dart';
+
+import 'glass_pill_button.dart';
 
 /// One tile in a [GlassWidgetGrid]. No glass of its own: it is a plain button
 /// living inside the shared glass surface.
@@ -130,48 +132,10 @@ class _GlassWidgetGridState extends State<GlassWidgetGrid> {
   }
 
   Widget _editButton(ThemeData theme, Color accent) {
-    return SizedBox(
-      width: 110,
-      height: 32,
-      child: LiquidGlassLens(
-        style: themedGlassStyle(
-          theme,
-          shape: const LiquidGlassShape.continuousRoundedRectangle(
-            cornerRadius: 32,
-          ),
-          accent: theme.colorScheme.secondaryContainer,
-          blur: scrollGlassBlur,
-        ),
-        touch: const LiquidGlassTouch.flexing(LiquidGlassFlex()),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(32),
-            onTap: () => setState(() => _editing = !_editing),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  widget.editLabel,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSecondaryContainer,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SvgPicture.asset(
-                  AppIcons.edit,
-                  width: 12,
-                  height: 12,
-                  colorFilter: ColorFilter.mode(
-                    theme.colorScheme.onSecondaryContainer,
-                    BlendMode.srcIn,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return GlassPillButton(
+      label: widget.editLabel,
+      iconPath: AppIcons.edit,
+      onTap: () => setState(() => _editing = !_editing),
     );
   }
 

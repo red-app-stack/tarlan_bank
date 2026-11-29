@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,12 +11,15 @@ import 'package:tarlan_bank/features/auth/data/password_validation.dart';
 import 'package:tarlan_bank/features/auth/data/password_rule_labels.dart';
 import 'package:tarlan_bank/generated/app_localizations.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
+import 'package:tarlan_bank/features/auth/providers/profile_picture_provider.dart';
 import 'package:tarlan_bank/core/router/auth_navigation.dart'
     show destinationAfterAuth;
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
 import 'package:tarlan_bank/core/router/shell_index_provider.dart'
     show pendingAuthIntentProvider;
+import 'package:tarlan_bank/views/shared/app_icons.dart';
 import 'package:tarlan_bank/views/shared/auth_text_field.dart';
+import 'package:tarlan_bank/views/shared/profile_picture_avatar.dart';
 
 import 'email_verification_dialog.dart';
 
@@ -39,6 +45,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _fullName = TextEditingController();
   final _phone = TextEditingController();
 
+  /// Picked during registration, uploaded only after the account exists.
+  File? _photo;
+
   bool _registering = false;
   bool _obscure = true;
   bool _busy = false;
@@ -52,6 +61,28 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     _fullName.dispose();
     _phone.dispose();
     super.dispose();
+  }
+
+  /// Registration has no signed-in user yet: keep the file locally and let
+  /// _submitEmail upload it once the Firebase profile doc exists.
+  Future<void> _pickPhoto() async {
+    try {
+      final file = await pickProfilePicture();
+      if (file == null || !mounted) return;
+      setState(() => _photo = file);
+    } on AppFailure catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = AppLocalizations.of(context).profilePictureFailed,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = AppLocalizations.of(context).profilePictureFailed,
+        );
+      }
+    }
   }
 
   Future<bool> _run(Future<void> Function() action) async {
@@ -108,6 +139,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (!anonymous) {
       final user = ref.read(authRepositoryProvider).currentUser;
       if (user != null && !user.isAnonymous) {
+        // Login is confirmed. Only now may the app read users/{uid}: opening
+        // that snapshot during Google auth gets a stale-token denial.
+        ref.read(profileSessionUidProvider.notifier).confirm(user.uid);
+        await ref.read(authRepositoryProvider).ensureProfileAfterLogin();
         // Google's first sign-in writes only the fields it knows, and an app
         // update can add a field to existing accounts. Send those users to
         // the completion form before entering the app.
@@ -158,6 +193,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           fullName: _fullName.text.trim(),
           phoneNumber: _phone.text.trim(),
         );
+        // The profile doc now exists. The photo is optional: a failed upload
+        // must never roll back or block the freshly created account.
+        if (_photo != null) {
+          try {
+            final url = await ref
+                .read(profilePictureServiceProvider)
+                .upload(_photo!);
+            await evictProfilePictureCache(url);
+            ref.invalidate(userProfileProvider);
+          } on AppFailure catch (_) {
+            // Sign-in continues without a photo; the user can add one later.
+          }
+        }
       } else {
         await repo.login(email: _email.text.trim(), password: _password.text);
       }
@@ -193,11 +241,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(
-                        Icons.account_balance_rounded,
-                        size: 64,
-                        color: theme.colorScheme.primary,
-                      ),
+                      SvgPicture.asset(AppIcons.appLogo, width: 64, height: 64),
                       const SizedBox(height: 12),
                       Text(
                         l.appName,
@@ -214,6 +258,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      if (_registering) ...[
+                        Center(
+                          child: ProfilePictureAvatar(
+                            photoUrl: '',
+                            fullName: _fullName.text,
+                            size: 88,
+                            localFile: _photo,
+                            onTap: _pickPhoto,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l.profilePictureOptional,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 28),
                       if (_registering) ...[
                         _field(

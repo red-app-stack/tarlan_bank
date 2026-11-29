@@ -467,5 +467,12 @@
   "openAccountCreditB1": "Онлайн рәсімдеңіз, бөлімшеге бармай-ақ",
   "openAccountCreditB2": "Лимит пен төлем күні бірден айқын",
   "openAccountCreditB3": "Берешек пен қолжетімді несие қолданбада көрінеді",
-  "openAccountCreditB4": "Оны басқа шоттарыңыздың жанында басқарыңыз"
+  "openAccountCreditB4": "Оны басқа шоттарыңыздың жанында басқарыңыз",
+  "profilePictureAdd": "Профиль фотосын қосу",
+  "profilePictureEdit": "Профиль фотосын өзгерту",
+  "profilePictureOptional": "Фото міндетті емес — кейін қосуға болады",
+  "profilePictureUpdated": "Профиль фотосы жаңартылды",
+  "profilePictureRemove": "Фотоны жою",
+  "profilePictureRemoved": "Профиль фотосы жойылды",
+  "profilePictureFailed": "Профиль фотосын жаңарту мүмкін болмады"
 }

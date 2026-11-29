@@ -15,7 +15,7 @@ class InactivityTracker {
   ///
   /// Kept here, not scattered across UI code, so product can change it in one
   /// place and tests can inject shorter windows.
-  static const defaultInactivityTimeout = Duration(minutes: 2);
+  static const defaultInactivityTimeout = Duration(minutes: 5);
 
   final Duration timeout;
   final DateTime Function() _now;

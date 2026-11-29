@@ -1,12 +1,11 @@
-import 'package:flutter_svg/svg.dart';
-import 'package:liquid_glass_easy/liquid_glass_easy.dart'
-    show LiquidGlassLens, LiquidGlassShape;
 import 'package:material_ui/material_ui.dart';
 
-import '../../utils/themes/glass_settings.dart';
+import 'glass_pill_button.dart';
 
 /// App-wide section header: title on the left, glass pill action on the right.
 /// The icon sits to the right of the label and is 12px across this family.
+/// The action is a copy of GlassWidgetGrid's edit button, so the two are
+/// indistinguishable (content-sized pill, same radius, touch, label and tint).
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -15,7 +14,7 @@ class SectionHeader extends StatelessWidget {
     this.buttonIcon,
     this.onPressed,
     this.iconSize = 12,
-    this.buttonHeight = 36,
+    this.buttonHeight = 32,
   });
 
   final String title;
@@ -28,7 +27,6 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final titleStyle = (theme.textTheme.bodyMedium ?? const TextStyle())
         .copyWith(
           fontSize: 12,
@@ -41,53 +39,15 @@ class SectionHeader extends StatelessWidget {
     final action = onPressed;
     final children = <Widget>[Expanded(child: Text(title, style: titleStyle))];
     if (label != null && icon != null && action != null) {
+      // Shared with GlassWidgetGrid's edit button: same lens, touch, label
+      // and tint, with a finite width measured from the label.
       children.add(
-        SizedBox(
+        GlassPillButton(
+          label: label,
+          iconPath: icon,
+          onTap: action,
           height: buttonHeight,
-          child: LiquidGlassLens(
-            style: themedGlassStyle(
-              theme,
-              shape: const LiquidGlassShape.continuousRoundedRectangle(
-                cornerRadius: 18,
-              ),
-              accent: theme.colorScheme.secondaryContainer,
-              blur: scrollGlassBlur,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: action,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        label,
-                        style: (theme.textTheme.bodyMedium ?? const TextStyle())
-                            .copyWith(
-                              fontSize: 12,
-                              height: 16 / 12,
-                              color: cs.onPrimaryContainer,
-                            ),
-                      ),
-                      SizedBox(width: iconSize / 2),
-                      SvgPicture.asset(
-                        icon,
-                        width: iconSize,
-                        height: iconSize,
-                        colorFilter: ColorFilter.mode(
-                          cs.onPrimaryContainer,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          iconSize: iconSize,
         ),
       );
     }

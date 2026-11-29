@@ -16,6 +16,10 @@ void main() {
     expect(AppIcons.avatarEmpty, 'assets/icons/shell/avatar_empty.svg');
   });
 
+  test('app mark resolves to the bundled logo asset', () {
+    expect(AppIcons.appLogo, 'assets/icons/icon.svg');
+  });
+
   test('new icon constants match their folder and file names', () {
     expect(AppIcons.add, 'assets/icons/button/add.svg');
     expect(AppIcons.edit, 'assets/icons/button/edit.svg');

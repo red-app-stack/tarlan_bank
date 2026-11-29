@@ -467,5 +467,12 @@
   "openAccountCreditB1": "Оформление онлайн, без визита в отделение",
   "openAccountCreditB2": "Лимит и дата платежа понятны сразу",
   "openAccountCreditB3": "Долг и доступный кредит видны в приложении",
-  "openAccountCreditB4": "Управляйте им рядом с другими счетами"
+  "openAccountCreditB4": "Управляйте им рядом с другими счетами",
+  "profilePictureAdd": "Добавить фото профиля",
+  "profilePictureEdit": "Изменить фото профиля",
+  "profilePictureOptional": "Фото необязательно — можно добавить позже",
+  "profilePictureUpdated": "Фото профиля обновлено",
+  "profilePictureRemove": "Удалить фото",
+  "profilePictureRemoved": "Фото профиля удалено",
+  "profilePictureFailed": "Не удалось обновить фото профиля"
 }

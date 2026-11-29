@@ -23,9 +23,15 @@ abstract interface class AuthRepository {
     required String phoneNumber,
   });
 
-  /// Google sign-in (registered Google accounts only). Creates the profile
-  /// doc on first sign-in; no phone number is available from Google.
+  /// Google sign-in (registered Google accounts only). Authenticates only:
+  /// no `users/{uid}` read/write happens here. Profile setup is deferred to
+  /// [ensureProfileAfterLogin], called once the app has confirmed the session.
   Future<AuthUser> signInWithGoogle();
+
+  /// Creates/backfills `users/{uid}` AFTER a login flow has confirmed the
+  /// session, so Firestore is never queried with a token that still belongs
+  /// to the previous sign-in state.
+  Future<void> ensureProfileAfterLogin();
 
   /// True when `users/{uid}` has every required profile field filled.
   /// Legacy/incomplete docs return false; missing docs return false.

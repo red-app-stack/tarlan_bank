@@ -1329,4 +1329,26 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get openAccountCreditB4 =>
       'Оны басқа шоттарыңыздың жанында басқарыңыз';
+
+  @override
+  String get profilePictureAdd => 'Профиль фотосын қосу';
+
+  @override
+  String get profilePictureEdit => 'Профиль фотосын өзгерту';
+
+  @override
+  String get profilePictureOptional =>
+      'Фото міндетті емес — кейін қосуға болады';
+
+  @override
+  String get profilePictureUpdated => 'Профиль фотосы жаңартылды';
+
+  @override
+  String get profilePictureRemove => 'Фотоны жою';
+
+  @override
+  String get profilePictureRemoved => 'Профиль фотосы жойылды';
+
+  @override
+  String get profilePictureFailed => 'Профиль фотосын жаңарту мүмкін болмады';
 }

@@ -319,7 +319,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         body: SafeArea(
           top: false,
           bottom: false,
-          child: ShellBranchViewport(child: widget.navigationShell),
+          child: SizedBox.expand(child: widget.navigationShell),
         ),
         bottomNavigationBar: SafeArea(
           top: false,
@@ -415,22 +415,6 @@ Widget _buildGlassSelectionNav(
     touch: const LiquidGlassTouch.flexing(LiquidGlassFlex.subtle()),
     itemBuilder: (context, index) =>
         _plainNavItem(shell, index, selected, theme, l, isFullUser),
-  );
-}
-
-/// The router's branch container is a `Stack` with non-positioned navigators.
-/// `Padding` alone gives it loose constraints, so it collapses to zero size
-/// and every tab renders blank. `SizedBox.expand` restores tight constraints
-/// after the shared 32/16 inset has been applied.
-class ShellBranchViewport extends StatelessWidget {
-  const ShellBranchViewport({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: screenPadding,
-    child: SizedBox.expand(child: child),
   );
 }
 

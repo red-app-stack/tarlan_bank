@@ -129,11 +129,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Padding(
-                  padding: const EdgeInsets.only(
+                  padding: screenPadding.copyWith(
                     top: shellTopBarExtraTop,
                     bottom: kBottomNavigationBarHeight * 2,
-                    left: 32,
-                    right: 32,
                   ),
                   child: Column(
                     spacing: 24,
@@ -141,6 +139,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       const DebitBalance(),
                       AccountsStrip(onOpenNew: () => startOpenAccount),
+                      GlassWidgetGrid(
+                        title: l.widgetsTitle,
+                        editLabel: l.widgetsEdit,
+                        addLabel: l.widgetsAdd,
+                        items: _widgets(l),
+                        availableItems: _available(l),
+                        rows: 2,
+                      ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 10,
@@ -181,14 +187,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                         ],
-                      ),
-                      GlassWidgetGrid(
-                        title: l.widgetsTitle,
-                        editLabel: l.widgetsEdit,
-                        addLabel: l.widgetsAdd,
-                        items: _widgets(l),
-                        availableItems: _available(l),
-                        rows: 2,
                       ),
                     ],
                   ),
