@@ -11,6 +11,7 @@ const String notificationTargetKey = 'target';
 const Set<String> _allowedRoutes = {
   // Shell tabs.
   Routes.home,
+  Routes.qr,
   Routes.payments,
   Routes.transfers,
   Routes.accounts,
@@ -22,7 +23,6 @@ const Set<String> _allowedRoutes = {
   Routes.transfersSelf,
   Routes.transfersCard,
   Routes.transfersConvert,
-  Routes.transfersQr,
   Routes.transfersHistory,
   Routes.transfersDetails,
   Routes.accountsCreate,

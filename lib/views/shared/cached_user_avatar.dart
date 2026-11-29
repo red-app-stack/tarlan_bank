@@ -41,18 +41,16 @@ class CachedUserAvatar extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: url.isEmpty
-            ? placeholder
-            : CachedNetworkImage(
-                imageUrl: url,
-                width: size,
-                height: size,
-                fit: BoxFit.cover,
-                memCacheWidth: (size * dpr).round(),
-                fadeInDuration: const Duration(milliseconds: 180),
-                placeholder: (_, _) => placeholder,
-                errorWidget: (_, _, _) => placeholder,
-              ),
+        child: CachedNetworkImage(
+          imageUrl: url,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          memCacheWidth: (size * dpr).round(),
+          fadeInDuration: const Duration(milliseconds: 180),
+          placeholder: (_, _) => placeholder,
+          errorWidget: (_, _, _) => placeholder,
+        ),
       ),
     );
   }

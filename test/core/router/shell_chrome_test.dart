@@ -7,6 +7,7 @@ void main() {
       for (final route in branchRootLocations) {
         expect(showShellTopBarFor(route), isTrue, reason: route);
       }
+      expect(showShellTopBarFor(Routes.qr), isTrue);
     });
 
     test('hidden on every nested screen from all branches', () {
@@ -16,7 +17,6 @@ void main() {
         Routes.transfersSelf,
         Routes.transfersCard,
         Routes.transfersConvert,
-        Routes.transfersQr,
         Routes.transfersHistory,
         Routes.transfersDetails,
         Routes.accountsCreate,

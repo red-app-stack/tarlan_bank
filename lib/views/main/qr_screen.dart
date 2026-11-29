@@ -19,7 +19,6 @@ import 'package:tarlan_bank/features/transactions/data/transaction_model.dart';
 import 'package:tarlan_bank/features/transactions/providers/transactions_providers.dart';
 import 'package:tarlan_bank/features/transactions/providers/transfer_ui_providers.dart';
 import 'package:tarlan_bank/features/transactions/widgets/account_dropdown.dart';
-import 'package:tarlan_bank/features/transactions/widgets/transfer_header.dart';
 import 'package:tarlan_bank/features/transactions/widgets/transfer_amount_controller.dart';
 import 'package:tarlan_bank/generated/app_localizations.dart';
 import 'package:tarlan_bank/views/shared/amount_input.dart';
@@ -28,17 +27,17 @@ import 'package:tarlan_bank/views/shared/custom_card.dart';
 import 'package:tarlan_bank/views/shared/formatters.dart';
 import 'package:tarlan_bank/views/shared/app_icons.dart';
 
-class QRTransferScreen extends ConsumerStatefulWidget {
-  const QRTransferScreen({super.key, this.transaction});
+class QRScreen extends ConsumerStatefulWidget {
+  const QRScreen({super.key, this.transaction});
 
   /// Optional prefill; null is handled gracefully.
   final BankTransaction? transaction;
 
   @override
-  ConsumerState<QRTransferScreen> createState() => _QRTransferScreenState();
+  ConsumerState<QRScreen> createState() => _QRScreenState();
 }
 
-class _QRTransferScreenState extends ConsumerState<QRTransferScreen> {
+class _QRScreenState extends ConsumerState<QRScreen> {
   final TransferAmountController amountCtl = TransferAmountController();
   final TextEditingController messageController = TextEditingController();
   final FocusNode messageFocusNode = FocusNode();
@@ -245,10 +244,14 @@ class _QRTransferScreenState extends ConsumerState<QRTransferScreen> {
       if (mounted) _syncSelection(accounts);
     });
 
+    // Shell branch: no appBar of its own — MainShell supplies the shared top
+    // bar and scaffold. Transparent so the mesh backdrop stays visible.
     return Scaffold(
-      appBar: buildTransferHeader(context, l.qrTransfer),
+      backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
+        top: false,
+        bottom: false,
         child: Column(
           children: [
             const SizedBox(height: 16),

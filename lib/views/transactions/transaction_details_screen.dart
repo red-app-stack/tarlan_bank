@@ -119,7 +119,7 @@ class _TransactionDetailsScreenState
       TransactionType.internalTransfer => Routes.transfersSelf,
       TransactionType.cardTransfer => Routes.transfersCard,
       TransactionType.currencyConversion => Routes.transfersConvert,
-      TransactionType.qrTransfer => Routes.transfersQr,
+      TransactionType.qrTransfer => Routes.qr,
       _ => Routes.transfers,
     };
     if (context.canPop()) context.pop();

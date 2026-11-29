@@ -17,7 +17,7 @@ const _aliases = {
   Routes.selfTransfer: Routes.transfersSelf,
   Routes.cardTransfer: Routes.transfersCard,
   Routes.convertation: Routes.transfersConvert,
-  Routes.qrTransfer: Routes.transfersQr,
+  Routes.qrTransfer: Routes.qr,
   Routes.transferHistory: Routes.transfersHistory,
   Routes.transferDetails: Routes.transfersDetails,
   Routes.createAccount: Routes.accountsCreate,

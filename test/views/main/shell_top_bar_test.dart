@@ -1,7 +1,7 @@
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart'
-    show LiquidGlassBatch, LiquidGlassEngine, LiquidGlassLens;
+    show LiquidGlassBatch, LiquidGlassBlender, LiquidGlassEngine, LiquidGlassLens;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tarlan_bank/generated/app_localizations.dart';
@@ -128,7 +128,7 @@ void main() {
         isTrue,
       );
       expect(glass.every((g) => g.style.adaptivity == null), isTrue);
-      // Search pill and bell share one backdrop read.
+      // Search pill and bell fuse in a blender inside the bar batch.
       expect(find.byType(LiquidGlassBatch), findsOneWidget);
 
       await tester.tap(find.byType(InkWell).first);
@@ -140,6 +140,30 @@ void main() {
       expect(notificationTaps, 1);
     },
   );
+
+  testWidgets('whole top bar sits in one glass capsule', (tester) async {
+    await tester.pumpWidget(
+      bar(
+        theme: AppTheme.lightTheme,
+        onProfileTap: () {},
+        onNotificationsTap: () {},
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final lenses = tester
+        .widgetList<LiquidGlassLens>(find.byType(LiquidGlassLens))
+        .toList();
+    // Outer bar + search pill + bell, with the inner pair fused by a blender.
+    expect(lenses, hasLength(3));
+    expect(lenses.first.style.shape?.cornerRadius, 40);
+    expect(lenses.last.style.shape?.cornerRadius, 20);
+    expect(find.byType(LiquidGlassBatch), findsOneWidget);
+    final blender = tester.widget<LiquidGlassBlender>(
+      find.byType(LiquidGlassBlender),
+    );
+    expect(blender.smoothness, 8);
+  });
 
   testWidgets('notification accent stays #C3D600 in dark theme', (
     tester,

@@ -31,7 +31,7 @@ class TransfersScreen extends ConsumerWidget {
       case 'convert':
         navigateTo(context, Routes.transfersConvert);
       case 'qr':
-        navigateTo(context, Routes.transfersQr);
+        navigateTo(context, Routes.qr);
     }
   }
 

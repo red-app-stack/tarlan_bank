@@ -42,7 +42,7 @@ import 'package:tarlan_bank/views/shared/placeholder_screen.dart';
 import 'package:tarlan_bank/views/transactions/card_transfer_screen.dart';
 import 'package:tarlan_bank/views/transactions/convert_screen.dart';
 import 'package:tarlan_bank/views/transactions/phone_transfer_screen.dart';
-import 'package:tarlan_bank/views/transactions/qr_transfer_screen.dart';
+import 'package:tarlan_bank/views/main/qr_screen.dart';
 import 'package:tarlan_bank/views/transactions/self_transfer_screen.dart';
 import 'package:tarlan_bank/views/transactions/transaction_details_screen.dart';
 import 'package:tarlan_bank/views/transactions/transfer_history_screen.dart';
@@ -287,7 +287,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.qr,
-                builder: (_, _) => const QRTransferScreen(),
+                builder: (_, _) => const QRScreen(),
               ),
             ],
           ),
@@ -373,11 +373,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'convert',
             pageBuilder: (_, state) =>
                 _nestedPage(key: state.pageKey, child: ConvertScreen()),
-          ),
-          GoRoute(
-            path: 'qr',
-            pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: QRTransferScreen()),
           ),
           GoRoute(
             path: 'history',
