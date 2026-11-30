@@ -360,7 +360,6 @@ class _CardDetailsScreenState extends ConsumerState<CardDetailsScreen> {
                     card.name,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: Colors.white,
-                      fontFamily: 'Poppins',
                     ),
                   ),
                   const Spacer(flex: 5),
@@ -376,7 +375,7 @@ class _CardDetailsScreenState extends ConsumerState<CardDetailsScreen> {
                           formatCardNumber(card.number),
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: Colors.white,
-                            fontFamily: 'Poppins',
+
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -409,7 +408,6 @@ class _CardDetailsScreenState extends ConsumerState<CardDetailsScreen> {
                                 card.expiryDate,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: Colors.white,
-                                  fontFamily: 'Poppins',
                                 ),
                               ),
                               IconButton(
@@ -452,7 +450,6 @@ class _CardDetailsScreenState extends ConsumerState<CardDetailsScreen> {
                                 showCvv ? card.cvv : 'CVV',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: Colors.white,
-                                  fontFamily: 'Poppins',
                                 ),
                               ),
                             ),

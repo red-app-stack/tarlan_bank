@@ -266,7 +266,6 @@ Widget buildEmptyState(ThemeData theme, Size size, String message) {
           message,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontFamily: 'OpenSans',
             fontSize: 16,
             fontWeight: FontWeight.w600,
             height: 1.1,

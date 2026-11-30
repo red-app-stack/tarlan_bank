@@ -50,7 +50,6 @@ class _AmountNumberState extends State<AmountNumber> {
         text: text,
         style: widget.theme.textTheme.headlineMedium?.copyWith(
           fontWeight: FontWeight.bold,
-          fontFamily: 'Roboto',
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -85,7 +84,6 @@ class _AmountNumberState extends State<AmountNumber> {
               ),
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
-                fontFamily: 'Roboto',
               ),
               decoration: const InputDecoration(
                 filled: false,
@@ -104,7 +102,6 @@ class _AmountNumberState extends State<AmountNumber> {
                   getCurrencySymbol(widget.currency!),
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    fontFamily: 'Roboto',
                   ),
                 ),
               ),

@@ -16,7 +16,7 @@ class AppTheme {
     colors: AppColorsDark(),
   );
 
-  static const String _fontFamily = 'OpenSans';
+  static const String _fontFamily = 'Inter';
 
   static final OutlinedBorder _pill = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(30),
@@ -32,7 +32,6 @@ class AppTheme {
   static const Size _iconButtonMin = Size(36, 36);
 
   static TextStyle _h1(Color color) => TextStyle(
-    fontFamily: _fontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w600,
     height: 1.2,
@@ -45,7 +44,6 @@ class AppTheme {
     double size = 16,
     FontWeight weight = FontWeight.w600,
   }) => TextStyle(
-    fontFamily: _fontFamily,
     fontSize: size,
     fontWeight: weight,
     height: 1.2,
@@ -58,7 +56,6 @@ class AppTheme {
     double size = 12,
     FontWeight weight = FontWeight.w400,
   }) => TextStyle(
-    fontFamily: _fontFamily,
     fontSize: size,
     fontWeight: weight,
     height: 1.4,
@@ -71,7 +68,6 @@ class AppTheme {
     double size = 10,
     FontWeight weight = FontWeight.w300,
   }) => TextStyle(
-    fontFamily: _fontFamily,
     fontSize: size,
     fontWeight: weight,
     height: 1.2,
@@ -79,19 +75,11 @@ class AppTheme {
     color: color,
   );
 
-  static TextStyle _buttonPrimaryText(Color color) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    color: color,
-  );
+  static TextStyle _buttonPrimaryText(Color color) =>
+      TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: color);
 
-  static TextStyle _buttonSecondaryText(Color color) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    color: color,
-  );
+  static TextStyle _buttonSecondaryText(Color color) =>
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: color);
 
   static WidgetStateProperty<T> _all<T>(T value) =>
       WidgetStateProperty.all<T>(value);
@@ -202,27 +190,15 @@ class AppTheme {
           horizontal: 16,
           vertical: 12,
         ),
-        hintStyle: TextStyle(
-          color: colors.onSurfaceVariant,
-          fontFamily: _fontFamily,
-          fontSize: 14,
-        ),
+        hintStyle: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
       );
 
   static ChipThemeData _chipTheme(AppColors colors) => ChipThemeData(
     backgroundColor: colors.surfaceContainerLow,
-    labelStyle: TextStyle(
-      fontSize: 14,
-      fontFamily: _fontFamily,
-      color: colors.onSurface,
-    ),
+    labelStyle: TextStyle(fontSize: 14, color: colors.onSurface),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    secondaryLabelStyle: TextStyle(
-      fontSize: 14,
-      fontFamily: _fontFamily,
-      color: colors.onSurface,
-    ),
+    secondaryLabelStyle: TextStyle(fontSize: 14, color: colors.onSurface),
   );
 
   static CardThemeData _cardTheme(AppColors colors) => CardThemeData(
@@ -232,44 +208,26 @@ class AppTheme {
     margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
   );
 
-  static SnackBarThemeData _snackBarTheme(AppColors colors) =>
-      SnackBarThemeData(
-        backgroundColor: colors.surfaceContainer,
-        contentTextStyle: TextStyle(
-          color: colors.onSurface,
-          fontFamily: _fontFamily,
-        ),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      );
-
   static DialogThemeData _dialogTheme(AppColors colors) => DialogThemeData(
     backgroundColor: colors.surface,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     titleTextStyle: TextStyle(
-      fontFamily: _fontFamily,
       fontSize: 20,
       fontWeight: FontWeight.bold,
       color: colors.onSurface,
     ),
-    contentTextStyle: TextStyle(
-      fontFamily: _fontFamily,
-      fontSize: 15,
-      color: colors.onSurface,
-    ),
+    contentTextStyle: TextStyle(fontSize: 15, color: colors.onSurface),
   );
 
   static TextTheme _buildTextTheme(AppColors colors) => TextTheme(
     headlineLarge: _h1(colors.onSurface),
     headlineMedium: TextStyle(
-      fontFamily: _fontFamily,
       fontSize: 24,
       fontWeight: FontWeight.w400,
       height: 1.2,
       color: colors.onSurface,
     ),
     headlineSmall: TextStyle(
-      fontFamily: _fontFamily,
       fontSize: 24,
       fontWeight: FontWeight.w400,
       height: 1.2,
@@ -295,11 +253,7 @@ class AppTheme {
         backgroundColor: colors.surface,
         indicatorColor: colors.primary.withValues(alpha: 0.12),
         labelTextStyle: WidgetStateProperty.all(
-          TextStyle(
-            fontFamily: _fontFamily,
-            fontSize: 12,
-            color: colors.onSurface,
-          ),
+          TextStyle(fontSize: 12, color: colors.onSurface),
         ),
       );
 
@@ -312,13 +266,11 @@ class AppTheme {
 
   static TabBarThemeData _tabBar(AppColors colors) => TabBarThemeData(
     labelStyle: TextStyle(
-      fontFamily: _fontFamily,
       fontSize: 14,
       fontWeight: FontWeight.w600,
       color: colors.onSurface,
     ),
     unselectedLabelStyle: TextStyle(
-      fontFamily: _fontFamily,
       fontSize: 14,
       fontWeight: FontWeight.w400,
       color: colors.onSurfaceVariant,
@@ -367,7 +319,7 @@ class AppTheme {
 
   static PopupMenuThemeData _popupMenu(AppColors colors) => PopupMenuThemeData(
     color: colors.surface,
-    textStyle: TextStyle(fontFamily: _fontFamily, color: colors.onSurface),
+    textStyle: TextStyle(color: colors.onSurface),
   );
 
   static AppBarTheme _appBar(AppColors colors) => AppBarTheme(
@@ -421,6 +373,7 @@ class AppTheme {
       brightness: isDark ? Brightness.dark : Brightness.light,
       useMaterial3: true,
       visualDensity: VisualDensity.adaptivePlatformDensity,
+      fontFamily: _fontFamily, // applied to every TextTheme
       colorScheme: scheme,
       extensions: [
         Extra(
@@ -488,7 +441,6 @@ class AppTheme {
       cardTheme: _cardTheme(colors),
       inputDecorationTheme: _inputDecoration(colors),
       chipTheme: _chipTheme(colors),
-      snackBarTheme: _snackBarTheme(colors),
       dialogTheme: _dialogTheme(colors),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surface,
@@ -507,11 +459,7 @@ class AppTheme {
           color: colors.inverseSurface,
           borderRadius: BorderRadius.circular(4),
         ),
-        textStyle: TextStyle(
-          color: colors.onInverseSurface,
-          fontFamily: _fontFamily,
-          fontSize: 12,
-        ),
+        textStyle: TextStyle(color: colors.onInverseSurface, fontSize: 12),
       ),
       navigationBarTheme: _navigationBar(colors),
       bottomNavigationBarTheme: _bottomNav(colors),

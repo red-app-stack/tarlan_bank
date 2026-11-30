@@ -52,7 +52,6 @@ class TransferActionBar extends StatelessWidget {
                     color: theme.colorScheme.onPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
-                    fontFamily: 'Roboto',
                   ),
                 ),
               ),

@@ -14,6 +14,8 @@ import 'package:tarlan_bank/views/shared/currency_rates_card.dart';
 import 'package:tarlan_bank/views/shared/debit_balance.dart';
 import 'package:tarlan_bank/views/shared/glass_widget_grid.dart';
 import 'package:tarlan_bank/views/shared/app_icons.dart';
+import 'package:tarlan_bank/views/shared/app_snack_bar.dart'
+    show showAppSnackBar;
 import 'package:tarlan_bank/views/shared/open_account_dialog.dart';
 import 'package:tarlan_bank/views/shared/screen_padding.dart';
 import 'package:tarlan_bank/views/shared/section_header.dart';
@@ -131,6 +133,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     spacing: 24,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // TEMP demo: tap to show snack one, it auto-dismisses,
+                      // then snack two appears 3 seconds later.
+                      SectionHeader(
+                        title: 'Snackbar demo',
+                        buttonLabel: 'Snack',
+                        buttonIcon: AppIcons.edit,
+                        onPressed: () {
+                          showAppSnackBar(
+                            context,
+                            message: 'First snackbar',
+                            title: 'One',
+                            duration: const Duration(seconds: 2),
+                          );
+                          Future.delayed(const Duration(seconds: 3), () {
+                            if (!context.mounted) return;
+                            showAppSnackBar(
+                              context,
+                              message: 'Second snackbar',
+                              title: 'Two',
+                            );
+                          });
+                        },
+                      ),
                       const DebitBalance(),
                       AccountsStrip(onOpenNew: () => startOpenAccount),
                       GlassWidgetGrid(

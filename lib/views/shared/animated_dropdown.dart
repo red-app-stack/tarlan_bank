@@ -154,7 +154,6 @@ class _AccountItem extends StatelessWidget {
                   formatCurrency(account.balance, account.currency, 'ru_RU'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    fontFamily: 'Roboto',
                   ),
                 ),
               ],

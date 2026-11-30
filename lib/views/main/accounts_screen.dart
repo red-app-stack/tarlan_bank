@@ -341,7 +341,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     card.name,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: Colors.white,
-                      fontFamily: 'Poppins',
                     ),
                   ),
                   const Spacer(flex: 5),
@@ -349,7 +348,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     card.type,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
-                      fontFamily: 'Poppins',
+
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -358,7 +357,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     censorCardNumber(card.number),
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: Colors.white,
-                      fontFamily: 'Poppins',
+
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -377,7 +376,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                           Text(
                             balance,
                             style: theme.textTheme.bodyLarge?.copyWith(
-                              fontFamily: 'Roboto',
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                               fontSize: 20,
@@ -433,7 +431,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     card.name,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: Colors.white,
-                      fontFamily: 'Poppins',
                     ),
                   ),
                   const Spacer(flex: 5),
@@ -449,7 +446,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                           formatCardNumber(card.number),
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: Colors.white,
-                            fontFamily: 'Poppins',
+
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -482,7 +479,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                                 card.expiryDate,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: Colors.white,
-                                  fontFamily: 'Poppins',
                                 ),
                               ),
                               IconButton(
@@ -525,7 +521,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                                 showCvv ? card.cvv : 'CVV',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: Colors.white,
-                                  fontFamily: 'Poppins',
                                 ),
                               ),
                             ),

@@ -258,7 +258,7 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
         style: theme.textTheme.titleMedium?.copyWith(
           color: theme.colorScheme.outline,
           fontSize: 12,
-          fontFamily: 'OpenSans',
+
           fontWeight: FontWeight.w400,
         ),
         textAlign: TextAlign.left,

@@ -30,7 +30,7 @@ import 'features/auth/providers/email_link_provider.dart';
 import 'generated/app_localizations.dart';
 import 'utils/themes/app_theme.dart';
 import 'utils/themes/glass_settings.dart' show initGlass;
-import 'views/shared/app_snack_bar.dart' show showAppSnackBar;
+import 'views/shared/app_snack_bar.dart' show AppSnackBar, showAppSnackBar;
 
 /// Boot is intentionally tiny: [AppServices.init] owns every service, this
 /// widget only wires Riverpod state (auth/router/theme/locale) into the app.
@@ -110,9 +110,8 @@ class _TarlanBankAppState extends ConsumerState<TarlanBankApp> {
       final message = next.value;
       if (message == null || message.notification != null) return;
       final text = notificationBannerText(message);
-      final context = rootNavigatorKey.currentContext;
-      if (text == null || context == null) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      if (text == null || rootNavigatorKey.currentContext == null) return;
+      AppSnackBar.info(text, fromTop: true);
     });
     // Corrupt profile data: wipe the local account/PIN and restart auth.
     _profileSub = ref.listenManual(userProfileProvider, (previous, next) {
@@ -170,6 +169,7 @@ class _TarlanBankAppState extends ConsumerState<TarlanBankApp> {
     ref.watch(notificationAuthBindingProvider);
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
+    AppSnackBar.initFromRouter(router);
 
     return InactivityGuard(
       child: MaterialApp.router(
