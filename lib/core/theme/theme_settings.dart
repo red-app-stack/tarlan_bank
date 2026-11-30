@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:tarlan_bank/services/secure_store.dart';
-import 'package:tarlan_bank/views/shared/user_settings.dart';
+import 'package:tarlan_bank/core/storage/secure_store.dart';
+import 'package:tarlan_bank/core/storage/user_settings.dart';
 
 /// Theme state with no GetX dependency. Loaded once during bootstrap; writes
 /// go through SecureStore so the setting survives restarts.

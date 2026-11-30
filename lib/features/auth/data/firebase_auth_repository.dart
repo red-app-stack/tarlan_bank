@@ -1,20 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:google_sign_in/google_sign_in.dart';
-
 import 'package:tarlan_bank/core/errors/app_failure.dart';
 import 'package:tarlan_bank/core/errors/firebase_error_mapping.dart';
 import 'package:tarlan_bank/core/firebase/firestore_db.dart';
 import 'package:tarlan_bank/core/utils/phone_number.dart';
-
-import '../../accounts/data/accounts_repository.dart';
-import '../../accounts/data/firestore_accounts_repository.dart';
-import 'account_deletion_repository.dart';
-import 'profile_completeness.dart' as completeness;
-import 'reauth_method.dart';
-
-import 'auth_repository.dart';
-import 'auth_user.dart';
+import 'package:tarlan_bank/features/accounts/data/firestore_accounts_repository.dart';
+import 'package:tarlan_bank/features/accounts/domain/accounts_repository.dart';
+import 'package:tarlan_bank/features/auth/data/account_deletion_repository.dart';
+import 'package:tarlan_bank/features/auth/domain/auth_repository.dart';
+import 'package:tarlan_bank/features/auth/domain/auth_user.dart';
+import 'package:tarlan_bank/features/auth/domain/profile_completeness.dart' as completeness;
+import 'package:tarlan_bank/features/auth/domain/reauth_method.dart';
 
 /// Firebase Auth repository. Firebase Auth owns identity; `users/{uid}`
 /// owns the profile. Errors map to sealed [AppFailure].

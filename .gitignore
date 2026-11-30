@@ -51,4 +51,6 @@ lib.rar
 /icons_archive/
 # Widget Preview related
 .widget_preview/
+# Legacy files kept for reference only; never tracked, analyzed or formatted.
+/_ready_for_deletion/
 untranslated.txt

@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tarlan_bank/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tarlan_bank/l10n/app_localizations.dart';
 
 /// Locale state, copied from kitaphub (polished, reused verbatim in shape):
 /// null = system locale, otherwise a persisted language code in prefs.

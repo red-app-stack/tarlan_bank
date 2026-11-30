@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../auth/providers/auth_providers.dart';
-import '../data/account_model.dart';
-import '../data/accounts_repository.dart';
-import '../data/card_model.dart';
-import '../data/firestore_accounts_repository.dart';
+import 'package:tarlan_bank/features/accounts/data/firestore_accounts_repository.dart';
+import 'package:tarlan_bank/features/accounts/domain/account_model.dart';
+import 'package:tarlan_bank/features/accounts/domain/accounts_repository.dart';
+import 'package:tarlan_bank/features/accounts/domain/card_model.dart';
+import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 
 /// Single swap point for the accounts backend (Firestore now).
 final accountsRepositoryProvider = Provider<AccountsRepository>((ref) {

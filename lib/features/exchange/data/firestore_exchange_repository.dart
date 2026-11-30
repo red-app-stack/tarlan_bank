@@ -3,9 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:tarlan_bank/core/errors/app_failure.dart';
 import 'package:tarlan_bank/core/errors/firebase_error_mapping.dart';
 import 'package:tarlan_bank/core/firebase/firestore_db.dart';
-import 'package:tarlan_bank/models/exchange_rate.dart';
+import 'package:tarlan_bank/features/exchange/domain/exchange_rate.dart';
 
-import 'exchange_repository.dart';
+import 'package:tarlan_bank/features/exchange/domain/exchange_repository.dart';
 
 class FirestoreExchangeRepository implements ExchangeRepository {
   FirestoreExchangeRepository({FirebaseFirestore? firestore})

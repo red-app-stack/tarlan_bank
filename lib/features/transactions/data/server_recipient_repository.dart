@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 
 import 'package:tarlan_bank/core/errors/app_failure.dart';
-import 'package:tarlan_bank/services/dio_manager.dart';
+import 'package:tarlan_bank/core/network/dio_manager.dart';
 
-import 'recipient_lookup.dart';
+import 'package:tarlan_bank/features/accounts/domain/recipient_lookup.dart';
 
 class ServerRecipientRepository {
   const ServerRecipientRepository({required this.dioManager});
@@ -18,8 +18,8 @@ class ServerRecipientRepository {
       final response = await dioManager.post<Map<String, dynamic>>(
         '/recipients/lookup',
         data: {
-          if (phoneNumber != null) 'phoneNumber': phoneNumber,
-          if (accountNumber != null) 'accountNumber': accountNumber,
+          'phoneNumber': ?phoneNumber,
+          'accountNumber': ?accountNumber,
         },
       );
       final data = response.data;
@@ -32,14 +32,16 @@ class ServerRecipientRepository {
       );
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      if (status == null)
+      if (status == null) {
         throw NetworkFailure('Recipient lookup unavailable', e);
+      }
       if (status == 401 || status == 403) {
         throw AuthFailure('Recipient lookup authorization failed');
       }
       if (status == 429) throw const ValidationFailure('rate_limited');
-      if (status == 400)
+      if (status == 400) {
         throw const ValidationFailure('Invalid lookup request');
+      }
       throw ServerFailure(status, 'Recipient lookup failed');
     }
   }

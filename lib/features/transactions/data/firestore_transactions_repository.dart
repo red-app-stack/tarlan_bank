@@ -5,8 +5,8 @@ import 'package:tarlan_bank/core/errors/app_failure.dart';
 import 'package:tarlan_bank/core/errors/firebase_error_mapping.dart';
 import 'package:tarlan_bank/core/firebase/firestore_db.dart';
 
-import 'transaction_model.dart';
-import 'transactions_repository.dart';
+import 'package:tarlan_bank/features/transactions/domain/transaction_model.dart';
+import 'package:tarlan_bank/features/transactions/domain/transactions_repository.dart';
 
 /// Read-only Firestore history source (database `tarlan`).
 ///
@@ -23,8 +23,6 @@ class FirestoreTransactionsRepository implements TransactionsRepository {
   final FirebaseFirestore _db;
   final fb.FirebaseAuth _auth;
 
-  CollectionReference<Map<String, dynamic>> get _accounts =>
-      _db.collection('accounts');
   CollectionReference<Map<String, dynamic>> get _transactions =>
       _db.collection('transactions');
 

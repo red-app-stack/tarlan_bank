@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:tarlan_bank/core/utils/phone_number.dart';
 
-import 'account_deletion_plan.dart';
+import 'package:tarlan_bank/features/auth/domain/account_deletion_plan.dart';
 
 /// Deletes every Firestore document tied to one Firebase uid.
 ///

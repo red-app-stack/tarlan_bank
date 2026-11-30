@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import 'package:tarlan_bank/core/errors/app_failure.dart';
-import 'package:tarlan_bank/services/dio_manager.dart';
+import 'package:tarlan_bank/core/network/dio_manager.dart';
 
 /// Server-owned profile photos.
 ///

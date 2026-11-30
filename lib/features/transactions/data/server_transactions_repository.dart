@@ -1,12 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:uuid/uuid.dart';
-
 import 'package:tarlan_bank/core/errors/app_failure.dart';
-import 'package:tarlan_bank/services/dio_manager.dart';
-
-import 'firestore_transactions_repository.dart';
-import 'transaction_model.dart';
-import 'transactions_repository.dart';
+import 'package:tarlan_bank/core/network/dio_manager.dart';
+import 'package:tarlan_bank/features/transactions/data/firestore_transactions_repository.dart';
+import 'package:tarlan_bank/features/transactions/domain/transaction_model.dart';
+import 'package:tarlan_bank/features/transactions/domain/transactions_repository.dart';
+import 'package:uuid/uuid.dart';
 
 class ServerTransactionsRepository implements TransactionsRepository {
   ServerTransactionsRepository({
@@ -43,8 +41,9 @@ class ServerTransactionsRepository implements TransactionsRepository {
         },
       );
       final data = response.data;
-      if (data == null)
+      if (data == null) {
         throw const ServerFailure(200, 'Empty transfer response');
+      }
       return BankTransaction.fromApiMap(data);
     } on DioException catch (e) {
       throw _mapError(e);

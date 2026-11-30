@@ -1,0 +1,40 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tarlan_bank/app/providers/app_services.dart';
+import 'package:tarlan_bank/core/network/dio_manager.dart';
+import 'package:tarlan_bank/core/network/server_service.dart';
+import 'package:tarlan_bank/core/storage/secure_store.dart';
+import 'package:tarlan_bank/features/auth/data/auth_state_service.dart';
+import 'package:tarlan_bank/features/auth/data/user_repository.dart';
+import 'package:tarlan_bank/features/auth/data/verification_service.dart';
+import 'package:tarlan_bank/features/security/data/user_data_recovery.dart';
+
+/// Single read seam for every long-lived service created in AppServices.init.
+/// No service reaches for a global service locator; constructors take their
+/// dependencies explicitly. These providers are the only swap point.
+final secureStorageProvider = Provider((ref) => AppServices.secureStorage);
+final serverProvider = Provider<Server>((ref) => AppServices.server);
+final dioManagerProvider = Provider<DioManager>(
+  (ref) => AppServices.dioManager,
+);
+final secureStoreProvider = Provider<SecureStore>(
+  (ref) => AppServices.secureStore,
+);
+
+final authStateServiceProvider = Provider<AuthStateService>(
+  (ref) => AppServices.authStateService,
+);
+
+final userRepositoryProvider = Provider<UserRepository>(
+  (ref) => AppServices.userRepository,
+);
+
+final verificationServiceProvider = Provider<VerificationService>(
+  (ref) => AppServices.verificationService,
+);
+
+final userDataRecoveryProvider = Provider<UserDataRecovery>((ref) {
+  return UserDataRecovery(
+    ref.watch(secureStoreProvider),
+    onCleared: () => ref.read(userRepositoryProvider).currentUser = null,
+  );
+});

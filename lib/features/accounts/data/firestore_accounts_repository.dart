@@ -1,18 +1,15 @@
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:uuid/uuid.dart';
-
 import 'package:tarlan_bank/core/errors/app_failure.dart';
 import 'package:tarlan_bank/core/errors/firebase_error_mapping.dart';
 import 'package:tarlan_bank/core/firebase/firestore_db.dart';
 import 'package:tarlan_bank/core/utils/phone_number.dart';
-
-import '../../transactions/data/recipient_lookup.dart';
-
-import 'account_model.dart';
-import 'accounts_repository.dart';
-import 'card_model.dart';
+import 'package:tarlan_bank/features/accounts/domain/account_model.dart';
+import 'package:tarlan_bank/features/accounts/domain/accounts_repository.dart';
+import 'package:tarlan_bank/features/accounts/domain/card_model.dart';
+import 'package:tarlan_bank/features/accounts/domain/recipient_lookup.dart';
+import 'package:uuid/uuid.dart';
 
 /// Generates a 16-digit account number (first digit non-zero). Pure given a
 /// [Random] so tests can seed it. Uniqueness is enforced by the Firestore

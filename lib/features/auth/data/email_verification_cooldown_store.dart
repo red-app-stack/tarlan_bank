@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'email_verification_throttle.dart';
+import 'package:tarlan_bank/features/auth/domain/email_verification_throttle.dart';
 
 /// Persists the last verification-email send time per address, so the 60s
 /// cooldown survives app restarts. Firebase's server-side limit is the real

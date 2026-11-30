@@ -91,7 +91,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  generate: true # lib/l10n/*.arb -> lib/generated/app_localizations.dart
+  generate: true # lib/l10n/arb/*.arb -> lib/l10n/app_localizations*.dart
   assets:
     - .env
     - assets/images/

@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/providers/service_providers.dart';
+import 'package:tarlan_bank/app/providers/service_providers.dart';
 
-import '../../auth/providers/auth_providers.dart';
-import '../data/server_transactions_repository.dart';
-import '../data/transaction_model.dart';
-import '../data/transactions_repository.dart';
+import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
+import 'package:tarlan_bank/features/transactions/data/server_transactions_repository.dart';
+import 'package:tarlan_bank/features/transactions/domain/transaction_model.dart';
+import 'package:tarlan_bank/features/transactions/domain/transactions_repository.dart';
 
 /// Single swap point for the money-moving backend (MIGRATION_PLAN.md §4):
 /// demo = client Firestore transactions; production = trusted callable.

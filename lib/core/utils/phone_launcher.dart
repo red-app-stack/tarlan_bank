@@ -1,6 +1,5 @@
-import 'package:url_launcher/url_launcher.dart';
-
 import 'package:tarlan_bank/core/errors/app_failure.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Developer-side support number. Dummy +7 range until the real number is
 /// confirmed by the user — deliberately not a dialable subscriber number.

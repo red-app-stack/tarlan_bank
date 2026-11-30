@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:tarlan_bank/models/exchange_rate.dart';
+import 'package:tarlan_bank/features/exchange/domain/exchange_rate.dart';
 
-import 'exchange_rates_snapshot.dart';
+import 'package:tarlan_bank/features/exchange/domain/exchange_rates_snapshot.dart';
 
 class ExchangeRateCache {
   ExchangeRateCache(this._prefs);

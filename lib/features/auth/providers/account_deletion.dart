@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:tarlan_bank/core/providers/service_providers.dart';
+import 'package:tarlan_bank/app/providers/service_providers.dart';
 
-import '../providers/auth_providers.dart';
+import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 
 /// Deletes the Firebase account and every uid-owned record, then clears all
 /// device-local login state. Shared by the security screen and the reauth

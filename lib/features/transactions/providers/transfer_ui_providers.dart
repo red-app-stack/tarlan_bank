@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../accounts/data/account_model.dart';
-import '../../../core/providers/service_providers.dart';
-import '../../accounts/providers/accounts_providers.dart';
-import '../data/transaction_model.dart';
-import '../data/recipient_lookup.dart';
-import '../data/recipient_lookup_guard.dart';
-import '../data/server_recipient_repository.dart';
+import 'package:tarlan_bank/app/providers/service_providers.dart';
+import 'package:tarlan_bank/features/accounts/domain/account_model.dart';
+import 'package:tarlan_bank/features/accounts/domain/recipient_lookup.dart';
+import 'package:tarlan_bank/features/accounts/providers/accounts_providers.dart';
+import 'package:tarlan_bank/features/transactions/data/server_recipient_repository.dart';
+import 'package:tarlan_bank/features/transactions/domain/recipient_lookup_guard.dart';
+import 'package:tarlan_bank/features/transactions/domain/transaction_model.dart';
 
 /// The transaction opened on the details screen.
 ///

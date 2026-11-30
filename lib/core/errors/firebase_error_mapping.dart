@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-import 'app_failure.dart';
+import 'package:tarlan_bank/core/errors/app_failure.dart';
 
 /// Maps Firebase SDK exceptions (Auth + Firestore) to sealed [AppFailure]s.
 ///
@@ -88,8 +88,9 @@ AppFailure mapFirebaseError(Object error) {
 /// Used by destructive flows (account deletion) to tell the user to sign in
 /// again rather than showing a generic error.
 bool deleteReauthHint(Object error) {
-  if (error is fb.FirebaseAuthException)
+  if (error is fb.FirebaseAuthException) {
     return error.code == 'requires-recent-login';
+  }
   if (error is! AppFailure) return false;
   final cause = error.cause;
   return cause is fb.FirebaseAuthException &&

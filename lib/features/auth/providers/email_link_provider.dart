@@ -5,7 +5,7 @@ import 'package:tarlan_bank/core/errors/app_failure.dart';
 import 'package:tarlan_bank/core/router/app_navigation.dart';
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
 
-import 'auth_providers.dart';
+import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 
 /// Android App Link / iOS Universal Link stream. `uriLinkStream` also replays
 /// the cold-start link, so subscribe early (MyApp.build) — no separate

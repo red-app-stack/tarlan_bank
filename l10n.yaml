@@ -1,7 +1,6 @@
-arb-dir: lib/l10n
+# Source ARBs are hand-edited; generated Dart sits next to them in lib/l10n/.
+arb-dir: lib/l10n/arb
 template-arb-file: app_en.arb
+output-dir: lib/l10n
 output-localization-file: app_localizations.dart
-output-class: AppLocalizations
-nullable-getter: false
-output-dir: lib/generated
-untranslated-messages-file: untranslated.txt
+nullable-getter: false   # matches the existing generated code: AppLocalizations.of(context) is non-null

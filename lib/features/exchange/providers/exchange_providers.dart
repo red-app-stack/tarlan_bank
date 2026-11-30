@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
-import 'package:tarlan_bank/models/exchange_rate.dart';
-
-import '../data/exchange_rate_cache.dart';
-import '../data/exchange_rates_snapshot.dart';
-import '../data/exchange_repository.dart';
-import '../data/firestore_exchange_repository.dart';
+import 'package:tarlan_bank/features/exchange/data/exchange_rate_cache.dart';
+import 'package:tarlan_bank/features/exchange/data/firestore_exchange_repository.dart';
+import 'package:tarlan_bank/features/exchange/domain/exchange_rate.dart';
+import 'package:tarlan_bank/features/exchange/domain/exchange_rates_snapshot.dart';
+import 'package:tarlan_bank/features/exchange/domain/exchange_repository.dart';
 
 final exchangeRepositoryProvider = Provider<ExchangeRepository>(
   (ref) => FirestoreExchangeRepository(),

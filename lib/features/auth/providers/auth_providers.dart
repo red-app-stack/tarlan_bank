@@ -1,13 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:tarlan_bank/core/firebase/firestore_db.dart';
-
-import '../data/auth_repository.dart';
-import '../data/email_verification_cooldown_store.dart';
-import '../data/auth_user.dart';
-import '../data/firebase_auth_repository.dart';
-import '../data/user_profile.dart';
+import 'package:tarlan_bank/features/auth/data/email_verification_cooldown_store.dart';
+import 'package:tarlan_bank/features/auth/data/firebase_auth_repository.dart';
+import 'package:tarlan_bank/features/auth/domain/auth_repository.dart';
+import 'package:tarlan_bank/features/auth/domain/auth_user.dart';
+import 'package:tarlan_bank/features/auth/domain/user_profile.dart';
 
 /// Auth wiring (kitaphub-style composable providers).
 ///
