@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:tarlan_bank/core/config/service_urls.dart';
+import 'package:tarlan_bank/core/firebase/firestore_db.dart';
 
 class ServiceUrlResolver {
   ServiceUrlResolver({
@@ -15,7 +16,7 @@ class ServiceUrlResolver {
   }) : _dio = dio ?? Dio()
          ..options.connectTimeout = const Duration(seconds: 4)
          ..options.receiveTimeout = const Duration(seconds: 4),
-       _firestore = firestore ?? FirebaseFirestore.instance;
+       _firestore = firestore ?? tarlanFirestore();
 
   static const _cacheKey = 'service_urls_cache';
   static const _firestoreTimeout = Duration(seconds: 5);

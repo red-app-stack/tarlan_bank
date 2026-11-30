@@ -104,8 +104,8 @@ class MenuScreen extends ConsumerWidget {
           return;
         case Routes.securitySettings:
           navigateTo(context, Routes.securitySettings);
-        case Routes.chatbot:
-          navigateTo(context, Routes.chatbot);
+        case Routes.menuChatbot:
+          navigateTo(context, Routes.menuChatbot);
         case Routes.investments:
           navigateTo(context, Routes.investments);
         case null:

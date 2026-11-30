@@ -13,6 +13,10 @@ const EdgeInsets screenPadding = EdgeInsets.symmetric(
 /// Side margins reserved for the bottom nav's `easeOutBack` capsule overshoot.
 const double screenSideMargin = 32;
 
+/// Height of the glass bottom bar plus its bottom margin.
+const double bottomNavHeight = 64;
+const double bottomNavClearance = bottomNavHeight + screenSideMargin / 2;
+
 /// Extra top inset for branch roots whose content scrolls under `ShellTopBar`.
 /// Together with `screenPadding.top` (16) this preserves the previous
 /// `56 + kToolbarHeight` (112) top clearance.

@@ -82,7 +82,6 @@ const branchRootLocations = {Routes.home, Routes.qr, Routes.menu};
 /// instead of rebuilding a parent route that may be stale.
 const shellOverlayRoutes = {
   Routes.profile,
-  Routes.chatbot,
   Routes.cardDetails,
   Routes.createAccount,
 };

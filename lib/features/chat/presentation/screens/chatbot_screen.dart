@@ -1,19 +1,20 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart'
+    show LiquidGlassBlender, LiquidGlassLens, LiquidGlassShape;
 import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/app/providers/service_providers.dart';
-import 'package:tarlan_bank/core/widgets/app_icons.dart';
-import 'package:tarlan_bank/core/widgets/frosted_app_bar.dart';
+import 'package:tarlan_bank/core/theme/glass_settings.dart';
+import 'package:tarlan_bank/core/widgets/glass_input_field.dart';
 import 'package:tarlan_bank/features/chat/data/chat_service.dart';
 import 'package:tarlan_bank/features/chat/domain/message.dart';
+import 'package:tarlan_bank/features/chat/presentation/widgets/chat_app_bar.dart';
 import 'package:tarlan_bank/features/chat/presentation/widgets/chat_composer.dart';
-import 'package:tarlan_bank/features/chat/presentation/widgets/chat_icons.dart';
 import 'package:tarlan_bank/features/chat/presentation/widgets/chat_message_bubbles.dart';
 import 'package:tarlan_bank/features/chat/presentation/widgets/chat_message_view.dart';
+import 'package:tarlan_bank/features/chat/presentation/widgets/glass_send_button.dart';
 import 'package:tarlan_bank/features/chat/presentation/widgets/message_options_sheet.dart';
 import 'package:tarlan_bank/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
@@ -287,15 +288,14 @@ class _ChatBotScreenState extends ConsumerState<ChatBotScreen>
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBody: true,
       extendBodyBehindAppBar: true,
       resizeToAvoidBottomInset: true,
-      appBar: _buildAppBar(cs, tt, l),
+      appBar: _buildAppBar(l),
       body: SafeArea(
         top: false,
         bottom: false,
@@ -328,9 +328,9 @@ class _ChatBotScreenState extends ConsumerState<ChatBotScreen>
                       controller: _scrollController,
                       padding: const EdgeInsets.fromLTRB(
                         16,
-                        kToolbarHeight + 56,
+                        kToolbarHeight + 48,
                         16,
-                        92,
+                        kBottomNavigationBarHeight + 96 + 56 + 32,
                       ),
                       itemCount: _messages.length,
                       itemBuilder: (context, index) {
@@ -348,10 +348,10 @@ class _ChatBotScreenState extends ConsumerState<ChatBotScreen>
               ],
             ),
             Positioned(
-              left: 10,
-              right: 10,
-              bottom: MediaQuery.of(context).padding.bottom + 4,
-              child: _buildInputArea(cs, tt, l),
+              left: 32,
+              right: 32,
+              bottom: MediaQuery.of(context).padding.bottom + 16,
+              child: _buildInputArea(l),
             ),
           ],
         ),
@@ -359,88 +359,25 @@ class _ChatBotScreenState extends ConsumerState<ChatBotScreen>
     );
   }
 
-  PreferredSizeWidget _buildAppBar(
-    ColorScheme cs,
-    TextTheme tt,
-    AppLocalizations l,
-  ) {
-    return FrostedAppBar(
-      leading: IconButton(
-        icon: SvgPicture.asset(
-          AppIcons.back,
-          width: 36,
-          height: 36,
-          colorFilter: ColorFilter.mode(cs.primary, BlendMode.srcIn),
-        ),
-        onPressed: () {
-          FocusScope.of(context).unfocus();
-          Navigator.of(context).pop();
-        },
-      ),
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Tooltip(
-            message: l.chatGreeting,
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [cs.primary, cs.tertiary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Center(
-                child: ChatIcons.icon(
-                  ChatIcons.chatBubble,
-                  size: 18,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l.chatBotName,
-                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              ValueListenableBuilder<bool>(
-                valueListenable: _isProcessingNotifier,
-                builder: (_, processing, _) => AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  child: Text(
-                    processing ? l.chatBotThinking : l.chatBotSubtitle,
-                    key: ValueKey(processing),
-                    style: tt.labelSmall?.copyWith(
-                      color: processing ? cs.primary : cs.onSurfaceVariant,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          tooltip: l.chatClearConversation,
-          icon: ChatIcons.icon(ChatIcons.restart, size: 22, color: cs.primary),
-          onPressed: _messages.isEmpty ? null : _clearChat,
-        ),
-        const SizedBox(width: 4),
-      ],
+  PreferredSizeWidget _buildAppBar(AppLocalizations l) {
+    final processing = _isProcessingNotifier.value;
+    return ChatAppBar(
+      title: l.chatBotName,
+      subtitle: processing ? l.chatBotThinking : l.chatBotSubtitle,
+      isProcessing: processing,
+      canClear: _messages.isNotEmpty,
+      backTooltip: l.cancel,
+      clearTooltip: l.chatClearConversation,
+      onBack: () {
+        FocusScope.of(context).unfocus();
+        Navigator.of(context).pop();
+      },
+      onClear: _clearChat,
     );
   }
 
-  Widget _buildInputArea(ColorScheme cs, TextTheme tt, AppLocalizations l) {
+  Widget _buildInputArea(AppLocalizations l) {
+    final theme = Theme.of(context);
     return Column(
       spacing: 32,
       mainAxisSize: MainAxisSize.min,
@@ -460,51 +397,54 @@ class _ChatBotScreenState extends ConsumerState<ChatBotScreen>
                 )
               : const SizedBox.shrink(),
         ),
-        ClipRRect(
-          borderRadius: const BorderRadius.all(Radius.circular(24)),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: cs.surface.withValues(alpha: 0.82),
-                border: Border(
-                  top: BorderSide(
-                    color: cs.outlineVariant.withValues(alpha: 0.7),
-                  ),
-                  left: BorderSide(
-                    color: cs.outlineVariant.withValues(alpha: 0.7),
-                  ),
-                  right: BorderSide(
-                    color: cs.outlineVariant.withValues(alpha: 0.7),
-                  ),
-                ),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(24),
-                  topRight: Radius.circular(24),
-                ),
+        ValueListenableBuilder<bool>(
+          valueListenable: _isProcessingNotifier,
+          builder: (_, processing, _) => LiquidGlassLens(
+            style: themedGlassStyle(
+              theme,
+              shape: const LiquidGlassShape.continuousRoundedRectangle(
+                cornerRadius: 40,
               ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: _isProcessingNotifier,
-                  builder: (_, processing, _) => Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: SizedBox(
+                height: GlassSendButton.size,
+                child: LiquidGlassBlender(
+                  smoothness: 8,
+                  style: themedGlassStyle(
+                    theme,
+                    shape: const LiquidGlassShape.continuousRoundedRectangle(
+                      cornerRadius: 40,
+                    ),
+                  ),
+                  child: Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      Expanded(
-                        child: ChatInputField(
-                          controller: _textController,
-                          focusNode: _focusNode,
-                          enabled: !processing,
-                          onSubmitted: _handleSend,
-                          hint: processing
-                              ? l.chatInputHintThinking
-                              : l.chatInputHint,
+                      Positioned.fill(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: GlassInputField(
+                                controller: _textController,
+                                focusNode: _focusNode,
+                                enabled: !processing,
+                                onSubmitted: _handleSend,
+                                hint: processing
+                                    ? l.chatInputHintThinking
+                                    : l.chatInputHint,
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: GlassSendButton(
+                                isProcessing: processing,
+                                onPressed: () =>
+                                    _handleSend(_textController.text),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      ChatSendButton(
-                        isProcessing: processing,
-                        onPressed: () => _handleSend(_textController.text),
                       ),
                     ],
                   ),

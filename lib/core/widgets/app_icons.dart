@@ -83,6 +83,7 @@ class AppIcons {
   static const String chatBubble = 'assets/icons/chat/chat_bubble.svg';
   static const String chatRestart = 'assets/icons/chat/restart_square.svg';
   static const String chatSend = 'assets/icons/chat/send.svg';
+  static const String chatDelete = 'assets/icons/chat/trash.svg';
 
   // ── BRAND (app mark + payment marks) ─────────────────────────
   static const String appLogo = 'assets/icons/icon.svg';

@@ -31,7 +31,7 @@ class ChatEmptyState extends StatelessWidget {
       child: Semantics(
         label: greeting,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+          padding: const EdgeInsets.fromLTRB(32, 16, 32, 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -95,41 +95,51 @@ class SuggestionChipsState extends State<SuggestionChips> {
   static const _tick = Duration(milliseconds: 30);
   static const _baseStep = 1.2;
   static const _resumeDelay = Duration(seconds: 2);
-  static const _wrapDuration = Duration(milliseconds: 600);
+  static const _horizontalPadding = 12.0;
 
   late final ScrollController _scrollController;
   Timer? _autoScrollTimer;
   Timer? _resumeTimer;
   double _speed = 1;
   double _targetSpeed = 1;
+  double _cycleExtent = 0;
   bool _userInteracting = false;
-  bool _wrapping = false;
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoScroll());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _prepareLoop();
+      _startAutoScroll();
+    });
+  }
+
+  void _prepareLoop() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    final contentWidth = position.maxScrollExtent + position.viewportDimension;
+    final available = contentWidth - 2 * _horizontalPadding;
+    if (available <= 0 || widget.questions.isEmpty) return;
+    _cycleExtent = available / 3;
+    if (_cycleExtent > 0) {
+      _scrollController.jumpTo(_cycleExtent);
+    }
   }
 
   void _startAutoScroll() {
     _autoScrollTimer = Timer.periodic(_tick, (_) {
-      if (!mounted || _userInteracting || _wrapping) return;
+      if (!mounted || _userInteracting) return;
+      if (!_scrollController.hasClients || _cycleExtent <= 0) return;
       final position = _scrollController.position;
-      if (!_scrollController.hasClients || position.maxScrollExtent <= 0) {
-        return;
-      }
       // Ease the velocity toward its target so touch pauses and resumes are
       // smooth instead of an abrupt stop/start.
       _speed += (_targetSpeed - _speed) * 0.08;
       if (_speed < 0.01 && _targetSpeed == 0) return;
-      if (position.pixels >= position.maxScrollExtent) {
-        _wrapping = true;
-        _scrollController
-            .animateTo(0, duration: _wrapDuration, curve: Curves.easeInOut)
-            .whenComplete(() {
-              _wrapping = false;
-            });
+      if (position.pixels >= _cycleExtent * 2) {
+        // Three identical copies are laid out; jumping back by one copy keeps
+        // the visible chips identical, so the loop has no visible seam.
+        _scrollController.jumpTo(position.pixels - _cycleExtent);
       } else {
         _scrollController.jumpTo(position.pixels + _speed * _baseStep);
       }
@@ -176,41 +186,45 @@ class SuggestionChipsState extends State<SuggestionChips> {
           }
           return false;
         },
-        child: ListView.separated(
+        child: ListView.builder(
           controller: _scrollController,
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          itemCount: widget.questions.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemCount: widget.questions.length * 3,
           itemBuilder: (_, index) {
-            final question = widget.questions[index];
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (_) => _pauseAutoScroll(),
-              onTapUp: (_) {
-                _scheduleResume();
-                widget.onSelected(question);
-              },
-              onTapCancel: _scheduleResume,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: cs.secondaryContainer.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: cs.outline.withValues(alpha: 0.3)),
-                ),
-                child: Center(
-                  child: Text(
-                    question,
-                    style: tt.labelMedium?.copyWith(
-                      color: cs.onSecondaryContainer,
-                      fontWeight: FontWeight.w500,
+            final question = widget.questions[index % widget.questions.length];
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (_) => _pauseAutoScroll(),
+                onTapUp: (_) {
+                  _scheduleResume();
+                  widget.onSelected(question);
+                },
+                onTapCancel: _scheduleResume,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.secondaryContainer,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: cs.outline.withValues(alpha: 0.3),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  ),
+                  child: Center(
+                    child: Text(
+                      question,
+                      style: tt.labelMedium?.copyWith(
+                        color: cs.onSecondaryContainer,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
@@ -223,143 +237,3 @@ class SuggestionChipsState extends State<SuggestionChips> {
 }
 
 // ---------------------------------------------------------------------------
-// Input field and send button (kitaphub style).
-// ---------------------------------------------------------------------------
-class ChatInputField extends StatelessWidget {
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final bool enabled;
-  final ValueChanged<String> onSubmitted;
-  final String hint;
-
-  const ChatInputField({
-    super.key,
-    required this.controller,
-    required this.focusNode,
-    required this.enabled,
-    required this.onSubmitted,
-    required this.hint,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      enabled: enabled,
-      maxLines: 4,
-      minLines: 1,
-      textInputAction: TextInputAction.send,
-      onSubmitted: onSubmitted,
-      textAlignVertical: TextAlignVertical.center,
-      style: tt.bodyMedium,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: tt.bodyMedium?.copyWith(
-          color: cs.onSurfaceVariant.withValues(alpha: 0.6),
-        ),
-        prefixIcon: Padding(
-          padding: const EdgeInsets.only(left: 12, right: 4),
-          child: Center(
-            widthFactor: 1.0,
-            heightFactor: 1.0,
-            child: ChatIcons.icon(
-              ChatIcons.chatBubble,
-              size: 20,
-              color: cs.onSurfaceVariant,
-            ),
-          ),
-        ),
-        prefixIconConstraints: const BoxConstraints(maxWidth: 36),
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 12,
-          horizontal: 12,
-        ),
-        isDense: false,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: cs.outlineVariant.withValues(alpha: 0.5),
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: cs.primary.withValues(alpha: 0.6),
-            width: 1.5,
-          ),
-        ),
-        filled: true,
-        fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.7),
-      ),
-    );
-  }
-}
-
-class ChatSendButton extends StatelessWidget {
-  final bool isProcessing;
-  final VoidCallback onPressed;
-
-  const ChatSendButton({
-    super.key,
-    required this.isProcessing,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        color: isProcessing ? cs.onSurface.withValues(alpha: 0.10) : cs.primary,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: isProcessing
-            ? const []
-            : [
-                BoxShadow(
-                  color: cs.primary.withValues(alpha: 0.30),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(24),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: isProcessing ? null : onPressed,
-          child: Center(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              child: isProcessing
-                  ? SizedBox.square(
-                      key: const ValueKey('loader'),
-                      dimension: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    )
-                  : ChatIcons.icon(
-                      ChatIcons.send,
-                      key: const ValueKey('send'),
-                      size: 20,
-                      color: cs.onPrimary,
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

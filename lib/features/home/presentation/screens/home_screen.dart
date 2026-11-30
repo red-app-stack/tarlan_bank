@@ -83,7 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       id: 'agent',
       iconPath: AppIcons.aiAgent,
       title: l.chatBotName,
-      onTap: () => _open(Routes.chatbot),
+      onTap: () => _open(Routes.menuChatbot),
     ),
   ];
 

@@ -184,6 +184,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // and the PIN challenge keeps it as the resume target. Without this
       // redirect the post-PIN context.go('/main') hits the errorBuilder.
       GoRoute(path: Routes.main, redirect: (_, _) => Routes.home),
+      // Legacy chat path now lives inside the shell's menu branch.
+      GoRoute(path: Routes.chatbot, redirect: (_, _) => Routes.menuChatbot),
       GoRoute(
         path: Routes.reauth,
         pageBuilder: (_, state) =>
@@ -250,14 +252,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           fromLeft: true,
         ),
       ),
-      GoRoute(
-        path: Routes.chatbot,
-        pageBuilder: (_, state) => _overlayPage(
-          key: state.pageKey,
-          child: const ChatBotScreen(),
-          fromLeft: false,
-        ),
-      ),
       StatefulShellRoute(
         builder: (context, state, navigationShell) =>
             MainShell(navigationShell: navigationShell),
@@ -314,6 +308,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: Routes.menu,
                 builder: (_, _) => const MenuScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'chatbot',
+                    pageBuilder: (_, state) => _nestedPage(
+                      key: state.pageKey,
+                      child: const ChatBotScreen(),
+                    ),
+                  ),
                   GoRoute(
                     path: 'security',
                     pageBuilder: (_, state) => _nestedPage(

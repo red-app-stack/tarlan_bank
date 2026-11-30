@@ -247,9 +247,6 @@ class _ShellTopBarState extends State<ShellTopBar> {
                   ),
                 ),
                 child: Padding(
-                  // Room for the blender's neck and the bell's flex growth:
-                  // the lens clips its child to its own outline. The 56pt
-                  // bell cell supplies the rest of the 88pt bar height.
                   padding: const EdgeInsets.only(left: 12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -259,8 +256,6 @@ class _ShellTopBarState extends State<ShellTopBar> {
                         height: avatarSize,
                         child: Tooltip(
                           message: l.auProfileTitle,
-                          // Not an InkWell: its ripple is painted on the Material
-                          // BEHIND the child, so an opaque photo covers it entirely.
                           child: LiquidPress(
                             semanticLabel: l.auProfileTitle,
                             onTap: widget.onProfileTap,
@@ -304,12 +299,6 @@ class _ShellTopBarState extends State<ShellTopBar> {
                         ),
                       ),
                       const SizedBox(width: 16),
-                      // Search pill + bell are two lenses in ONE package
-                      // LiquidGlassBlender: its metaball pass grows a liquid
-                      // bridge between the neighbours. Each keeps its own
-                      // corner shape; the group owns the single material.
-                      // Excluded from the bar's batch so the fused surface
-                      // refracts the bar glass instead of the page copy.
                       Expanded(
                         child: SizedBox(
                           height: 56,
@@ -323,9 +312,6 @@ class _ShellTopBarState extends State<ShellTopBar> {
                                   ),
                             ),
                             child: Stack(
-                              // The blender pads its bounds for the neck and
-                              // spring overshoot; let that paint outside the
-                              // 40pt row box before the outer lens clips it.
                               clipBehavior: Clip.none,
                               children: [
                                 Positioned.fill(
