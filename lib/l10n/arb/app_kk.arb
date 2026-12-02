@@ -177,6 +177,8 @@
   "create": "Жасау",
   "createQrCode": "QR код жасау",
   "qrHint": "Соманы көрсетпесеңіз, оны QR кодыңызды сканирлеген жіберуші енгізе алады",
+  "gallery": "Галерея",
+  "flashlight": "Фонар",
   "transferVerb": "Аудару",
   "errorSelectCard": "Карточканы таңдаңыз",
   "errorEnterAmount": "Соманы енгізіңіз",
@@ -227,14 +229,15 @@
   "auSettingsTitle": "Параметрлер",
   "auSettingsThemeTitle": "Қолданба тақырыбы",
   "auSettingsThemeSubtitle": "Жарық, қараңғы немесе жүйелік тақырыпты таңдаңыз",
-  "auThemeSystem": "Жүйелік",
-  "auThemeLight": "Жарық",
-  "auThemeDark": "Қараңғы",
+  "auThemeSystem": "Жүйедегідей",
+  "auThemeLight": "Жарық тақырып",
+  "auThemeDark": "Қараңғы тақырып",
   "auSettingsQuickToggleTitle": "Тақырыпты жылдам ауыстыру",
   "auSettingsQuickToggleSubtitle": "Жарық пен қараңғы арасында ауысу үшін түртіңіз",
-  "auCodeCreateTitle": "Қол жеткізу кодын ойлап табыңыз",
-  "auCodeRepeatTitle": "Қол жеткізу кодын қайталаңыз",
-  "auCodeEnterTitle": "Қол жеткізу кодын енгізіңіз",
+  "auCodeTitle": "Қол жеткізу коды",
+  "auCodeCreateSubtitle": "Сіздің қол жеткізу кодыңызды ойлап табыңыз",
+  "auCodeRepeatSubtitle": "Сіздің қол жеткізу кодыңызды қайталаңыз",
+  "auCodeEnterSubtitle": "Сіздің қол жеткізу кодыңызды енгізіңіз",
   "auCodeResetButton": "Қол жеткізу кодын қалпына келтіру",
   "auCodeForgotButton": "Қол жеткізу кодын ұмыттыңыз ба?",
   "auCodeLocked": "Тым көп әрекет. {time} кейін қайталаңыз",
@@ -269,10 +272,10 @@
   "auChangeAccessCode": "Қол жеткізу кодын өзгерту",
   "auAuthorizationTitle": "Авторизация",
   "auBiometricLoginDesc": "Қолданбаға биометриямен кіру",
-  "auScreenProtectionTitle": "Экран жазудан қорғау",
+  "auScreenProtectionTitle": "Жазудан қорғау",
   "auScreenProtectionDesc": "Скриншоттар және экран жазу",
   "auBiometricOperationsTitle": "Биометриялық операциялар",
-  "auBiometricOperationsDesc": "Аударымдарды растау",
+  "auBiometricOperationsDesc": "Операцияларды биометриямен растау",
   "auDeleteAccountRequest": "Тіркелгіні жоюды сұрау",
   "auBiometricUnavailableDevice": "Бұл құрылғыда биометрия қолжетімсіз",
   "auBiometricAuthRequired": "Биометриямен растау қажет",
@@ -281,6 +284,14 @@
   "auConfirmationRequired": "Растау қажет",
   "auDeleteConfirmHint": "Тіркелгіні жоюды растаңыз.",
   "auProfileTitle": "Профиль",
+  "profileDataTitle": "Деректер",
+  "profileIinLabel": "Сіздің ЖСН-іңіз",
+  "profilePhoneLabel": "Сіздің телефон нөміріңіз",
+  "profileEmailLabel": "Сіздің электрондық поштасыңыз",
+  "profileOptionsTitle": "Опциялар",
+  "profileLanguageLabel": "Тіл",
+  "currentLanguageName": "Қазақ тілі",
+  "profileAppearanceLabel": "Сыртқы түрі",
   "auMyNotifications": "Менің хабарландыруларым",
   "auNotificationsTitle": "Хабарландырулар",
   "auAppLanguage": "Қолданба тілі",
@@ -323,7 +334,7 @@
   "transferInternational": "Халықаралық аударымдар",
   "transferInternationalDesc": "Дүниежүзінің кез келген жеріне",
   "conversionDesc": "Валюта айырбастау",
-  "bankQr": "Bank QR",
+  "bankQr": "QR код",
   "bankQrDesc": "Ақша алу үшін QR жасаңыз",
   "saved": "Сақталғандар",
   "cardDetails": "Карта мәліметтері",
@@ -477,5 +488,28 @@
   "profilePictureUpdated": "Профиль фотосы жаңартылды",
   "profilePictureRemove": "Фотоны жою",
   "profilePictureRemoved": "Профиль фотосы жойылды",
-  "profilePictureFailed": "Профиль фотосын жаңарту мүмкін болмады"
+  "profilePictureFailed": "Профиль фотосын жаңарту мүмкін болмады",
+  "exchangeRatesUpdated": "Валюта курстары жаңаланды",
+  "signedOut": "Сіз аккаунттан шығарылдыңыз",
+  "sessionTimedOut": "5 минут бейжарық қалудан кейін сессия аяқталды",
+  "productCreated": "{account} жасалды",
+  "@productCreated": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordUpdated": "Құпия сөз жаңартылды",
+  "pinCodeUpdated": "PIN-код жаңартылды",
+  "deleteRequestSent": "Аккаунтты жою өтінімі жіберілді",
+  "confirmationFailed": "Дәлдендіру мүмкін болмады",
+  "transferFailedError": "Аударым орындалмады: {error}",
+  "@transferFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

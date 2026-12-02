@@ -26,7 +26,7 @@ const _aliases = {
   Routes.investments: Routes.menuInvestments,
   Routes.changePassword: Routes.menuChangePassword,
   Routes.linkedAccounts: Routes.menuLinkedAccounts,
-  Routes.chatbot: Routes.menuChatbot,
+  Routes.chatbot: Routes.homeChatbot,
 };
 
 String _location(String route, Object? arguments) {

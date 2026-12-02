@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart' show immutable;
+import 'package:go_router/go_router.dart' show GoRouter, ImperativeRouteMatch;
+
 /// All route names live here; both routers and every screen import this file.
 class Routes {
   /// Shell tab roots — order matches StatefulShellBranch order in app_router.
@@ -24,9 +27,13 @@ class Routes {
   static const menuSecurity = '/menu/security';
   static const menuInvestments = '/menu/investments';
   static const menuProfile = '/menu/profile';
-  static const menuChatbot = '/menu/chatbot';
+  static const homeChatbot = '/home/chatbot';
   static const menuChangePassword = '/menu/changePassword';
   static const menuLinkedAccounts = '/menu/linkedAccounts';
+  static const menuChangePhone = '/menu/changePhone';
+  static const menuChangeEmail = '/menu/changeEmail';
+  static const menuLanguage = '/menu/language';
+  static const menuAppearance = '/menu/appearance';
 
   /// Legacy aliases kept until every caller is migrated.
 
@@ -75,16 +82,78 @@ const String shellOverlayMarker = 'fromShell';
 bool isShellOverlayPush(Object? extra) =>
     extra is Map && extra[shellOverlayMarker] == true;
 
-/// Shell chrome is shown on every branch root, including the QR tab.
-const branchRootLocations = {Routes.home, Routes.qr, Routes.menu};
+const branchRootLocations = {
+  Routes.home,
+  Routes.menu,
+  Routes.profile,
+  Routes.menuSecurity,
+  Routes.codeEntering,
+};
 
 /// Pushed over the current screen so Back returns to the opening surface
 /// instead of rebuilding a parent route that may be stale.
-const shellOverlayRoutes = {
-  Routes.profile,
-  Routes.cardDetails,
-  Routes.createAccount,
+const shellOverlayRoutes = {Routes.cardDetails, Routes.createAccount};
+
+/// What the root shell (single MeshBackground owner) draws around a route.
+/// The background is ALWAYS drawn; only the bars are per-route.
+@immutable
+class ShellChrome {
+  const ShellChrome({this.topBar = false, this.bottomNav = true});
+
+  final bool topBar;
+  final bool bottomNav;
+
+  /// Background only: auth, PIN and face screens.
+  static const none = ShellChrome(topBar: false, bottomNav: false);
+
+  /// Background + bottom nav (default for every route not listed below).
+  static const navOnly = ShellChrome();
+
+  /// Background + bottom nav + shell top bar (tab roots).
+  static const full = ShellChrome(topBar: true, bottomNav: true);
+}
+
+/// Auth-flow routes: keep the background, hide top and bottom bars. The bar
+/// is UNMOUNTED here (chrome.none), so flights from its avatar are lost —
+/// routes that need a flight partner must stay out of this set instead.
+const authRoutes = {
+  Routes.loading,
+  Routes.login,
+  Routes.completeProfile,
+  Routes.reauth,
+  Routes.verifyLink,
+  Routes.verifyAction,
+  // Routes.codeEntering stays OUT on purpose: its top bar hides via
+  // ShellTopBarLayout.pinGate (visible: false) so the avatar hero partner
+  // survives; authRoutes would unmount it and break the flight.
+  Routes.faceVerify,
+  Routes.biometricSetup,
 };
 
-bool showShellTopBarFor(String location) =>
-    branchRootLocations.contains(location);
+/// Non-auth routes that should hide the bottom nav (empty on purpose: add a
+/// route here to opt a single screen out). Matched by exact path.
+const bottomNavHiddenRoutes = <String>{Routes.codeEntering};
+
+/// Routes that show the shell top bar.
+const topBarRoutes = branchRootLocations;
+
+/// Single source of truth for per-route chrome.
+ShellChrome shellChromeFor(String location) {
+  final path = Uri.tryParse(location)?.path ?? location;
+  if (authRoutes.contains(path)) return ShellChrome.none;
+  final topBar = topBarRoutes.contains(path);
+  final bottomNav = !bottomNavHiddenRoutes.contains(path);
+  return ShellChrome(topBar: topBar, bottomNav: bottomNav);
+}
+
+String currentTopLocation(GoRouter router) {
+  var list = router.routerDelegate.currentConfiguration;
+  while (list.isNotEmpty) {
+    final last = list.last;
+    if (last is! ImperativeRouteMatch) break; // go()-style match: done
+    list = last.matches; // pushed (and possibly redirected) page
+  }
+  return list.uri.path;
+}
+
+bool showShellTopBarFor(String location) => shellChromeFor(location).topBar;

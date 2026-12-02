@@ -228,7 +228,7 @@ class _LiquidSelectionBarState extends State<LiquidSelectionBar>
 Future<T?> showLiquidDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  required String barrierLabel,
+  required String? barrierLabel,
   Offset? origin,
   bool barrierDismissible = true,
 }) {

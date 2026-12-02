@@ -100,6 +100,18 @@ LiquidGlassStyle themedGlassStyle(
   double refractionWidth = glassRefractionWidth,
   double magnification = 1,
   double dispersion = 0,
+  LiquidGlassLight specular = const LiquidGlassLight.specular(
+    angle: diagonalGlassLightAngle,
+    spread: .6,
+    oppositeIntensity: 1,
+    intensity: 3,
+  ),
+  LiquidGlassLight glow = const LiquidGlassLight.glow(
+    angle: diagonalGlassShadeAngle,
+    spread: .5,
+    intensity: 1,
+    oppositeIntensity: 0.5,
+  ),
 }) {
   return LiquidGlassStyle(
     shape: shape,
@@ -110,19 +122,9 @@ LiquidGlassStyle themedGlassStyle(
     magnification: magnification,
     dispersion: dispersion,
     // White lobe: the specular, one arc only (the far side is left to the shade).
-    specular: const LiquidGlassLight.specular(
-      angle: diagonalGlassLightAngle,
-      spread: .6,
-      oppositeIntensity: 1,
-      intensity: 3,
-    ),
+    specular: specular,
     // Dark lobe: the glow, painted black, one arc only, on the opposite end.
-    glow: const LiquidGlassLight.glow(
-      angle: diagonalGlassShadeAngle,
-      spread: .5,
-      intensity: 1,
-      oppositeIntensity: 0.5,
-    ),
+    glow: glow,
   );
 }
 

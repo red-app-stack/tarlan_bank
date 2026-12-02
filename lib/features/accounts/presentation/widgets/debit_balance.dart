@@ -44,12 +44,7 @@ class DebitBalance extends ConsumerWidget {
         SectionHeader(title: l.debitBalance),
         Text(
           formatCurrency(balance.amount, balance.currency, locale),
-          style: (theme.textTheme.displayMedium ?? const TextStyle()).copyWith(
-            fontSize: 32,
-            height: 36 / 32,
-            fontWeight: FontWeight.bold,
-            color: cs.onSurface,
-          ),
+          style: (theme.textTheme.displayMedium),
         ),
       ],
     );

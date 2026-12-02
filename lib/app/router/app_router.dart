@@ -2,6 +2,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tarlan_bank/app/router/glass_page_transition.dart';
+import 'package:tarlan_bank/app/shell/app_shell.dart';
 import 'package:tarlan_bank/app/shell/main_shell.dart';
 import 'package:tarlan_bank/core/router/app_navigation.dart'
     show navigateToGlobal, rootNavigatorKey;
@@ -96,6 +98,24 @@ CustomTransitionPage<void> _fadePage({
   );
 }
 
+/// A nested menu route that shows [PlaceholderScreen] until its screen exists.
+GoRoute _menuPlaceholder(
+  String path,
+  String Function(AppLocalizations l) title,
+) => GoRoute(
+  path: path,
+  pageBuilder: (context, state) {
+    final l = AppLocalizations.of(context);
+    return _nestedPage(
+      key: state.pageKey,
+      child: PlaceholderScreen(
+        title: title(l),
+        message: l.featurePlaceholderBody,
+      ),
+    );
+  },
+);
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final notifier = _AuthListenable();
   ref.listen(authStateProvider, (_, _) => notifier.notify());
@@ -171,263 +191,285 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return redirect;
     },
     routes: [
-      GoRoute(
-        path: Routes.loading,
-        pageBuilder: (_, state) => _fadePage(
-          key: state.pageKey,
-          child: const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          ),
-        ),
-      ),
       // Legacy alias: email-verification deep links still navigate to /main,
       // and the PIN challenge keeps it as the resume target. Without this
       // redirect the post-PIN context.go('/main') hits the errorBuilder.
       GoRoute(path: Routes.main, redirect: (_, _) => Routes.home),
       // Legacy chat path now lives inside the shell's menu branch.
-      GoRoute(path: Routes.chatbot, redirect: (_, _) => Routes.menuChatbot),
-      GoRoute(
-        path: Routes.reauth,
-        pageBuilder: (_, state) =>
-            _fadePage(key: state.pageKey, child: const ReauthScreen()),
-      ),
-      GoRoute(
-        path: Routes.login,
-        pageBuilder: (_, state) =>
-            _fadePage(key: state.pageKey, child: const LoginPage()),
-      ),
-      GoRoute(
-        path: Routes.completeProfile,
-        pageBuilder: (_, state) =>
-            _fadePage(key: state.pageKey, child: const CompleteProfileScreen()),
-      ),
-      GoRoute(
-        path: Routes.verifyLink,
-        pageBuilder: (_, state) => _fadePage(
-          key: state.pageKey,
-          child: const VerificationLinkScreen(),
-        ),
-      ),
-      GoRoute(
-        path: Routes.verifyAction,
-        pageBuilder: (_, state) => _fadePage(
-          key: state.pageKey,
-          child: const VerificationLinkScreen(),
-        ),
-      ),
-      GoRoute(
-        path: Routes.codeEntering,
-        pageBuilder: (_, state) => _fadePage(
-          key: state.pageKey,
-          child: CodeEnteringScreen(
-            createCode: state.uri.queryParameters['mode'] == 'create',
-            resetCode: state.uri.queryParameters['mode'] == 'reset',
-            targetRoute: state.uri.queryParameters['target'],
-          ),
-        ),
-      ),
-      GoRoute(
-        path: Routes.faceVerify,
-        pageBuilder: (_, state) => _fadePage(
-          key: state.pageKey,
-          child: FaceVerificationScreen(
-            targetRoute: state.uri.queryParameters['target'],
-          ),
-        ),
-      ),
-      GoRoute(
-        path: Routes.biometricSetup,
-        pageBuilder: (_, state) => _fadePage(
-          key: state.pageKey,
-          child: BiometricSetupScreen(
-            targetRoute: state.uri.queryParameters['target'],
-          ),
-        ),
-      ),
-      GoRoute(
-        path: Routes.profile,
-        pageBuilder: (_, state) => _overlayPage(
-          key: state.pageKey,
-          child: const ProfileScreen(),
-          fromLeft: true,
-        ),
-      ),
-      StatefulShellRoute(
-        builder: (context, state, navigationShell) =>
-            MainShell(navigationShell: navigationShell),
-        navigatorContainerBuilder: (context, navigationShell, children) =>
-            Stack(
-              children: List.generate(children.length, (index) {
-                return AnimatedOpacity(
-                  opacity: index == navigationShell.currentIndex ? 1 : 0,
-                  duration: const Duration(milliseconds: 200),
-                  child: IgnorePointer(
-                    ignoring: index != navigationShell.currentIndex,
-                    child: children[index],
-                  ),
-                );
-              }),
+      GoRoute(path: Routes.chatbot, redirect: (_, _) => Routes.homeChatbot),
+      // ONE root shell owns the mesh background (and the optional top/bottom
+      // bars, see shellChromeFor in routes.dart). Every page below renders
+      // inside it, so auth screens keep the background without a second
+      // instance, and the bars are toggled per route instead of per shell.
+      ShellRoute(
+        builder: (context, state, child) => AppShell(child: child),
+        routes: [
+          GoRoute(
+            path: Routes.loading,
+            pageBuilder: (_, state) => glassPage(
+              key: state.pageKey,
+              child: const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              ),
             ),
-        branches: [
-          StatefulShellBranch(
-            preload: true,
-            routes: [
-              GoRoute(
-                path: Routes.home,
-                builder: (_, _) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: Routes.reauth,
+            pageBuilder: (_, state) =>
+                glassPage(key: state.pageKey, child: const ReauthScreen()),
+          ),
+          GoRoute(
+            path: Routes.login,
+            pageBuilder: (_, state) =>
+                glassPage(key: state.pageKey, child: const LoginPage()),
+          ),
+          GoRoute(
+            path: Routes.completeProfile,
+            pageBuilder: (_, state) => glassPage(
+              key: state.pageKey,
+              child: const CompleteProfileScreen(),
+            ),
+          ),
+          GoRoute(
+            path: Routes.verifyLink,
+            pageBuilder: (_, state) => glassPage(
+              key: state.pageKey,
+              child: const VerificationLinkScreen(),
+            ),
+          ),
+          GoRoute(
+            path: Routes.verifyAction,
+            pageBuilder: (_, state) => glassPage(
+              key: state.pageKey,
+              child: const VerificationLinkScreen(),
+            ),
+          ),
+          GoRoute(
+            path: Routes.codeEntering,
+            pageBuilder: (_, state) => glassPage(
+              key: state.pageKey,
+              child: CodeEnteringScreen(
+                createCode: state.uri.queryParameters['mode'] == 'create',
+                resetCode: state.uri.queryParameters['mode'] == 'reset',
+                targetRoute: state.uri.queryParameters['target'],
+              ),
+            ),
+          ),
+          GoRoute(
+            path: Routes.faceVerify,
+            pageBuilder: (_, state) => _fadePage(
+              key: state.pageKey,
+              child: FaceVerificationScreen(
+                targetRoute: state.uri.queryParameters['target'],
+              ),
+            ),
+          ),
+          GoRoute(
+            path: Routes.biometricSetup,
+            pageBuilder: (_, state) => _fadePage(
+              key: state.pageKey,
+              child: BiometricSetupScreen(
+                targetRoute: state.uri.queryParameters['target'],
+              ),
+            ),
+          ),
+          GoRoute(
+            path: Routes.profile,
+            pageBuilder: (_, state) =>
+                glassPage(key: state.pageKey, child: const ProfileScreen()),
+          ),
+          StatefulShellRoute(
+            builder: (context, state, navigationShell) =>
+                MainShell(navigationShell: navigationShell),
+            navigatorContainerBuilder: (context, navigationShell, children) =>
+                GlassBranchContainer(
+                  currentIndex: navigationShell.currentIndex,
+                  children: children,
+                ),
+            branches: [
+              StatefulShellBranch(
+                preload: true,
                 routes: [
-                  // Widget-grid destinations stay inside the shell so the
-                  // bottom nav survives; the shell top bar is hidden for these
-                  // paths and each page brings its own glass title bar.
                   GoRoute(
-                    path: 'transfers',
-                    pageBuilder: (_, state) => _nestedPage(
-                      key: state.pageKey,
-                      child: const TransfersScreen(),
-                    ),
+                    path: Routes.home,
+                    builder: (_, _) => const HomeScreen(),
+                    routes: [
+                      // Widget-grid destinations stay inside the shell so the
+                      // bottom nav survives; the shell top bar is hidden for these
+                      // paths and each page brings its own glass title bar.
+                      GoRoute(
+                        path: 'transfers',
+                        pageBuilder: (_, state) => glassPage(
+                          key: state.pageKey,
+                          child: const TransfersScreen(),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'payments',
+                        pageBuilder: (_, state) => glassPage(
+                          key: state.pageKey,
+                          child: const PaymentsScreen(),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'chatbot',
+                        pageBuilder: (_, state) => glassPage(
+                          key: state.pageKey,
+                          child: const ChatBotScreen(),
+                        ),
+                      ),
+                    ],
                   ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(path: Routes.qr, builder: (_, _) => const QRScreen()),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
                   GoRoute(
-                    path: 'payments',
-                    pageBuilder: (_, state) => _nestedPage(
-                      key: state.pageKey,
-                      child: const PaymentsScreen(),
-                    ),
+                    path: Routes.menu,
+                    builder: (_, _) => const MenuScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'security',
+                        pageBuilder: (_, state) => glassPage(
+                          key: state.pageKey,
+                          child: const SecuritySettingsScreen(),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'investments',
+                        pageBuilder: (_, state) => _nestedPage(
+                          key: state.pageKey,
+                          child: InvestmentsScreen(),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'changePassword',
+                        pageBuilder: (context, state) => _nestedPage(
+                          key: state.pageKey,
+                          child: PlaceholderScreen(
+                            title: AppLocalizations.of(context)
+                                .changePasswordTitle,
+                            message: AppLocalizations.of(context)
+                                .featurePlaceholderBody,
+                          ),
+                        ),
+                      ),
+                      // Profile destinations whose screens are not built yet.
+                      // Swap the builder for the real screen when it exists.
+                      _menuPlaceholder('changePhone', (l) => l.phone),
+                      _menuPlaceholder('changeEmail', (l) => l.email),
+                      _menuPlaceholder('language', (l) => l.language),
+                      _menuPlaceholder(
+                        'appearance',
+                        (l) => l.profileAppearanceLabel,
+                      ),
+                      GoRoute(
+                        path: 'linkedAccounts',
+                        pageBuilder: (context, state) => _nestedPage(
+                          key: state.pageKey,
+                          child: PlaceholderScreen(
+                            title: AppLocalizations.of(context)
+                                .linkedAccountsTitle,
+                            message: AppLocalizations.of(context)
+                                .featurePlaceholderBody,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: Routes.qr, builder: (_, _) => const QRScreen()),
-            ],
-          ),
-          StatefulShellBranch(
+          GoRoute(
+            path: Routes.payments,
+            // Old /payments links now land on the in-shell page; children stay
+            // here as full-screen detail routes.
+            redirect: (_, state) =>
+                state.uri.path == Routes.payments ? Routes.homePayments : null,
             routes: [
               GoRoute(
-                path: Routes.menu,
-                builder: (_, _) => const MenuScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'chatbot',
-                    pageBuilder: (_, state) => _nestedPage(
-                      key: state.pageKey,
-                      child: const ChatBotScreen(),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'security',
-                    pageBuilder: (_, state) => _nestedPage(
-                      key: state.pageKey,
-                      child: const SecuritySettingsScreen(),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'investments',
-                    pageBuilder: (_, state) => _nestedPage(
-                      key: state.pageKey,
-                      child: InvestmentsScreen(),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'changePassword',
-                    pageBuilder: (context, state) => _nestedPage(
-                      key: state.pageKey,
-                      child: PlaceholderScreen(
-                        title: AppLocalizations.of(context).changePasswordTitle,
-                        message: AppLocalizations.of(context)
-                            .featurePlaceholderBody,
-                      ),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'linkedAccounts',
-                    pageBuilder: (context, state) => _nestedPage(
-                      key: state.pageKey,
-                      child: PlaceholderScreen(
-                        title: AppLocalizations.of(context).linkedAccountsTitle,
-                        message: AppLocalizations.of(context)
-                            .featurePlaceholderBody,
-                      ),
-                    ),
-                  ),
-                ],
+                path: 'history',
+                pageBuilder: (_, state) => _nestedPage(
+                  key: state.pageKey,
+                  child: PaymentHistoryScreen(),
+                ),
               ),
             ],
           ),
-        ],
-      ),
-      GoRoute(
-        path: Routes.payments,
-        // Old /payments links now land on the in-shell page; children stay
-        // here as full-screen detail routes.
-        redirect: (_, state) =>
-            state.uri.path == Routes.payments ? Routes.homePayments : null,
-        routes: [
           GoRoute(
-            path: 'history',
-            pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: PaymentHistoryScreen()),
+            path: Routes.transfers,
+            // Old /transfers links now land on the in-shell page; children stay
+            // here as full-screen detail routes.
+            redirect: (_, state) => state.uri.path == Routes.transfers
+                ? Routes.homeTransfers
+                : null,
+            routes: [
+              GoRoute(
+                path: 'phone',
+                pageBuilder: (_, state) => _nestedPage(
+                  key: state.pageKey,
+                  child: PhoneTransferScreen(),
+                ),
+              ),
+              GoRoute(
+                path: 'self',
+                pageBuilder: (_, state) => _nestedPage(
+                  key: state.pageKey,
+                  child: SelfTransferScreen(),
+                ),
+              ),
+              GoRoute(
+                path: 'card',
+                pageBuilder: (_, state) => _nestedPage(
+                  key: state.pageKey,
+                  child: CardTransferScreen(),
+                ),
+              ),
+              GoRoute(
+                path: 'convert',
+                pageBuilder: (_, state) =>
+                    _nestedPage(key: state.pageKey, child: ConvertScreen()),
+              ),
+              GoRoute(
+                path: 'history',
+                pageBuilder: (_, state) => _nestedPage(
+                  key: state.pageKey,
+                  child: TransferHistoryScreen(),
+                ),
+              ),
+              GoRoute(
+                path: 'details',
+                pageBuilder: (_, state) => _nestedPage(
+                  key: state.pageKey,
+                  child: TransactionDetailsScreen(),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      GoRoute(
-        path: Routes.transfers,
-        // Old /transfers links now land on the in-shell page; children stay
-        // here as full-screen detail routes.
-        redirect: (_, state) =>
-            state.uri.path == Routes.transfers ? Routes.homeTransfers : null,
-        routes: [
+          // Create-account and card details are flat top-level destinations.
+          // Pushed as overlays so Back returns to the grid/menu tile that opened
+          // them, not a stale parent screen.
           GoRoute(
-            path: 'phone',
-            pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: PhoneTransferScreen()),
-          ),
-          GoRoute(
-            path: 'self',
-            pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: SelfTransferScreen()),
-          ),
-          GoRoute(
-            path: 'card',
-            pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: CardTransferScreen()),
-          ),
-          GoRoute(
-            path: 'convert',
-            pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: ConvertScreen()),
-          ),
-          GoRoute(
-            path: 'history',
-            pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: TransferHistoryScreen()),
-          ),
-          GoRoute(
-            path: 'details',
+            path: Routes.createAccount,
             pageBuilder: (_, state) => _nestedPage(
               key: state.pageKey,
-              child: TransactionDetailsScreen(),
+              child: CreateAccountScreen(
+                accountType: state.uri.queryParameters['type'] ?? 'card',
+              ),
             ),
           ),
-        ],
-      ),
-      // Create-account and card details are flat top-level destinations.
-      // Pushed as overlays so Back returns to the grid/menu tile that opened
-      // them, not a stale parent screen.
-      GoRoute(
-        path: Routes.createAccount,
-        pageBuilder: (_, state) => _nestedPage(
-          key: state.pageKey,
-          child: CreateAccountScreen(
-            accountType: state.uri.queryParameters['type'] ?? 'card',
+          GoRoute(
+            path: Routes.cardDetails,
+            pageBuilder: (_, state) =>
+                _nestedPage(key: state.pageKey, child: CardDetailsScreen()),
           ),
-        ),
-      ),
-      GoRoute(
-        path: Routes.cardDetails,
-        pageBuilder: (_, state) =>
-            _nestedPage(key: state.pageKey, child: CardDetailsScreen()),
+        ],
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

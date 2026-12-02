@@ -1,7 +1,9 @@
-import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tarlan_bank/core/widgets/app_icons.dart';
+import 'package:tarlan_bank/core/widgets/glass_icon_button.dart';
 
 class PinKeypad extends StatelessWidget {
   final bool locked;
@@ -19,173 +21,86 @@ class PinKeypad extends StatelessWidget {
     required this.onBiometric,
   });
 
+  static const double _buttonSize = 64;
+  static const double _spacing = 16;
+  static const double _sidePadding = 32;
+  static const int _columns = 3;
+  static const int _rows = 4;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double maxAvailableHeight = constraints.maxHeight;
-        final double maxAvailableWidth = constraints.maxWidth;
+        // Width available for buttons after the inner side padding.
+        final innerWidth = constraints.maxWidth - 2 * _sidePadding;
+        final fitByWidth = (innerWidth - (_columns - 1) * _spacing) / _columns;
 
-        const int crossAxisCount = 3;
-        const int mainAxisCount = 4;
-        const double spacing = 12.0;
+        // 64 normally; only shrinks on very narrow screens.
+        var size = math.min(_buttonSize, math.max(0.0, fitByWidth));
 
-        final double totalSpacingHeight = (mainAxisCount - 1) * spacing;
-        final double buttonHeight =
-            (maxAvailableHeight - totalSpacingHeight) / mainAxisCount;
-
-        final double desiredButtonWidth = buttonHeight;
-        final double requiredTotalWidth =
-            (crossAxisCount * desiredButtonWidth) +
-            ((crossAxisCount - 1) * spacing);
-        if (requiredTotalWidth > maxAvailableWidth) {
-          final double totalSpacingWidth = (crossAxisCount - 1) * spacing;
-          final double buttonWidth =
-              (maxAvailableWidth - totalSpacingWidth) / crossAxisCount;
-          final double effectiveAspectRatio = buttonWidth / buttonWidth;
-          final double effectiveHeight =
-              (mainAxisCount * buttonWidth) + totalSpacingHeight;
-
-          return SizedBox(
-            width: maxAvailableWidth,
-            height: effectiveHeight,
-            child: GridView.count(
-              childAspectRatio: effectiveAspectRatio,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: crossAxisCount,
-              mainAxisSpacing: spacing,
-              crossAxisSpacing: spacing,
-              children: _keys(theme),
-            ),
-          );
+        // Safety net for landscape, where the parent gives a bounded height.
+        if (constraints.hasBoundedHeight) {
+          final fitByHeight =
+              (constraints.maxHeight - (_rows - 1) * _spacing) / _rows;
+          size = math.min(size, math.max(0.0, fitByHeight));
         }
 
-        return SizedBox(
-          width: requiredTotalWidth.clamp(50, 275),
-          height: maxAvailableHeight,
-          child: GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: crossAxisCount,
-            mainAxisSpacing: spacing,
-            crossAxisSpacing: spacing,
-            childAspectRatio: 1.0,
-            children: _keys(theme),
+        final keys = _keys(theme, size);
+
+        // The padding lives inside the widget so glass movement animations
+        // have room and never touch the screen edges.
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: _spacing,
+            children: [
+              for (var r = 0; r < _rows; r++)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: _spacing,
+                  children: keys.sublist(r * _columns, (r + 1) * _columns),
+                ),
+            ],
           ),
         );
       },
     );
   }
 
-  List<Widget> _keys(ThemeData theme) => [
-    for (var i = 1; i <= 9; i++) _key(i.toString(), theme),
-    _biometricKey(theme),
-    _key('0', theme),
-    _deleteKey(theme),
+  List<Widget> _keys(ThemeData theme, double size) => [
+    for (var i = 1; i <= 9; i++) _digitKey(i.toString(), size),
+    showBiometric && !locked
+        ? _iconKey(theme, size, AppIcons.fingerprint, onBiometric)
+        : SizedBox.square(dimension: size),
+    _digitKey('0', size),
+    _iconKey(theme, size, AppIcons.clear, locked ? null : onDelete),
   ];
-
-  Widget _key(String value, ThemeData theme) {
-    final borderRadius = BorderRadius.circular(100);
-    return Container(
-      decoration: BoxDecoration(
-        color: locked
-            ? theme.colorScheme.surfaceContainerHighest
-            : theme.colorScheme.surfaceContainer,
-        borderRadius: borderRadius,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: borderRadius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: borderRadius,
-          splashFactory: InkRipple.splashFactory,
-          splashColor: theme.colorScheme.primary.withValues(alpha: 0.08),
-          highlightColor: theme.colorScheme.primary.withValues(alpha: 0.04),
-          onTap: locked ? null : () => onDigit(value),
-          child: Center(
-            child: Text(
-              value,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: locked
-                    ? theme.colorScheme.onSurface.withValues(alpha: 0.38)
-                    : theme.colorScheme.onSurface,
-              ),
-            ),
-          ),
-        ),
-      ),
+  Widget _digitKey(String value, double size) {
+    return GlassIconButton(
+      label: value,
+      size: size,
+      showBackground: true,
+      switchColors: true,
+      onTap: locked ? null : () => onDigit(value),
     );
   }
 
-  Widget _biometricKey(ThemeData theme) {
-    if (locked || !showBiometric) return const SizedBox();
-    final borderRadius = BorderRadius.circular(100);
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainer,
-        borderRadius: borderRadius,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: borderRadius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: borderRadius,
-          splashFactory: InkRipple.splashFactory,
-          splashColor: theme.colorScheme.primary.withValues(alpha: 0.08),
-          highlightColor: theme.colorScheme.primary.withValues(alpha: 0.04),
-          onTap: onBiometric,
-          child: const Center(
-            child: Padding(
-              padding: EdgeInsets.all(4),
-              child: Icon(Icons.fingerprint_rounded, size: 48),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _deleteKey(ThemeData theme) {
-    final borderRadius = BorderRadius.circular(100);
-    return Container(
-      decoration: BoxDecoration(
-        color: locked
-            ? theme.colorScheme.surfaceContainerHighest
-            : theme.colorScheme.surfaceContainer,
-        borderRadius: borderRadius,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: borderRadius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: borderRadius,
-          splashFactory: InkRipple.splashFactory,
-          splashColor: theme.colorScheme.primary.withValues(alpha: 0.08),
-          highlightColor: theme.colorScheme.primary.withValues(alpha: 0.04),
-          onTap: locked ? null : onDelete,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: SvgPicture.asset(
-                AppIcons.clear,
-                width: 32,
-                height: 32,
-                colorFilter: ColorFilter.mode(
-                  locked
-                      ? theme.colorScheme.onSurface.withValues(alpha: 0.38)
-                      : theme.colorScheme.primary,
-                  BlendMode.srcIn,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+  Widget _iconKey(
+    ThemeData theme,
+    double size,
+    String asset,
+    VoidCallback? onTap,
+  ) {
+    return GlassIconButton(
+      iconPath: asset,
+      iconSize: size * 0.6,
+      iconColor: theme.colorScheme.primary, // dims itself when onTap is null
+      size: size,
+      showBackground: false,
+      onTap: onTap,
     );
   }
 }

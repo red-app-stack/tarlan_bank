@@ -1,5 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tarlan_bank/app/router/glass_page_transition.dart';
 import 'package:tarlan_bank/core/theme/app_colors.dart';
 import 'package:tarlan_bank/core/theme/app_colors_dark.dart';
 import 'package:tarlan_bank/core/theme/app_colors_light.dart';
@@ -27,10 +27,23 @@ class AppTheme {
   static const Size _btnMinFull = Size(double.infinity, 36);
   static const Size _iconButtonMin = Size(36, 36);
 
-  static TextStyle _h1(Color color) => TextStyle(
+  // `height`: line box in logical px, applied as height/size since
+  // TextStyle.height is a multiple of fontSize (see _display). Null keeps
+  // the previous fixed multiplier so outputs are unchanged.
+
+  static TextStyle _display(Color color, {double size = 24, double? height}) =>
+      TextStyle(
+        fontSize: size,
+        height: height == null ? 1.4 : height / size,
+        fontWeight: .bold,
+        letterSpacing: 0,
+        color: color,
+      );
+
+  static TextStyle _h1(Color color, {double? height}) => TextStyle(
     fontSize: 24,
-    fontWeight: FontWeight.w600,
-    height: 1.2,
+    fontWeight: .w600,
+    height: height == null ? 1.2 : height / 24,
     letterSpacing: 0,
     color: color,
   );
@@ -38,11 +51,12 @@ class AppTheme {
   static TextStyle _h2(
     Color color, {
     double size = 16,
-    FontWeight weight = FontWeight.w600,
+    FontWeight weight = .w600,
+    double? height,
   }) => TextStyle(
     fontSize: size,
     fontWeight: weight,
-    height: 1.2,
+    height: height == null ? 1.2 : height / size,
     letterSpacing: 0,
     color: color,
   );
@@ -50,11 +64,12 @@ class AppTheme {
   static TextStyle _body(
     Color color, {
     double size = 12,
-    FontWeight weight = FontWeight.w400,
+    FontWeight weight = .w400,
+    double? height,
   }) => TextStyle(
     fontSize: size,
     fontWeight: weight,
-    height: 1.4,
+    height: height == null ? 1.4 : height / size,
     letterSpacing: 0,
     color: color,
   );
@@ -62,13 +77,42 @@ class AppTheme {
   static TextStyle _label(
     Color color, {
     double size = 10,
-    FontWeight weight = FontWeight.w300,
+    FontWeight weight = .w300,
+    double? height,
   }) => TextStyle(
     fontSize: size,
     fontWeight: weight,
-    height: 1.2,
+    height: height == null ? 1.2 : height / size,
     letterSpacing: 0,
     color: color,
+  );
+
+  static TextTheme _buildTextTheme(AppColors colors) => TextTheme(
+    displayLarge: _display(colors.onSurface, size: 40, height: 48),
+    displayMedium: _display(colors.onSurface, size: 32, height: 36),
+    displaySmall: _display(colors.onSurface, size: 24, height: 32),
+    headlineLarge: _h1(colors.onSurface), // obsolete
+    headlineMedium: TextStyle(
+      fontSize: 24,
+      fontWeight: .w400,
+      height: 1.2,
+      color: colors.onSurface, // obsolete
+    ),
+    headlineSmall: TextStyle(
+      fontSize: 24,
+      fontWeight: .w400,
+      height: 1.2,
+      color: colors.onSurface, // obsolete
+    ),
+    titleLarge: _h2(colors.onSurface), // obsolete
+    titleMedium: _h2(colors.onSurface), // obsolete
+    titleSmall: _h2(colors.onSurface, size: 16, weight: .w400), // obsolete
+    bodyLarge: _body(colors.onSurface, size: 16, height: 24, weight: .bold),
+    bodyMedium: _body(colors.onSurface, size: 12, height: 16),
+    bodySmall: _body(colors.onSurface, size: 12, height: 12, weight: .w300),
+    labelLarge: _label(colors.onSurface, size: 16, height: 36, weight: .bold),
+    labelMedium: _label(colors.onSurface, size: 12, height: 24),
+    labelSmall: _label(colors.onSurfaceVariant, size: 10, height: 16),
   );
 
   static TextStyle _buttonPrimaryText(Color color) =>
@@ -129,8 +173,19 @@ class AppTheme {
     padding: _all(_btnPadding),
     shape: _all(_pill),
     minimumSize: _all(_btnMinFull),
-    side: _all(BorderSide(color: colors.primary, width: 1.5)),
-    foregroundColor: _all(colors.primary),
+    side: _resolve<BorderSide>((states) {
+      final disabled = states.contains(WidgetState.disabled);
+      return BorderSide(
+        color: disabled ? colors.outlineVariant : colors.primary,
+        width: 1.5,
+      );
+    }),
+    foregroundColor: _resolve<Color>((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return colors.onSurface.withValues(alpha: 0.38);
+      }
+      return colors.primary;
+    }),
     textStyle: _all(_buttonSecondaryText(colors.primary)),
     overlayColor: _resolve<Color?>((states) {
       if (states.contains(WidgetState.pressed)) {
@@ -143,12 +198,31 @@ class AppTheme {
     }),
   );
 
+  // Text button: plain label, no background. The ink splash is clipped to a
+  // stadium shape, so the pressed/hover hitbox is round.
   static ButtonStyle _textButtonStyle(AppColors colors) => ButtonStyle(
-    foregroundColor: _all(colors.primary),
-    textStyle: _all(_buttonSecondaryText(colors.primary)),
+    backgroundColor: _all(Colors.transparent),
+    surfaceTintColor: _all(Colors.transparent),
+    shadowColor: _all(Colors.transparent),
+    elevation: _all(0.0),
+    shape: _all(const StadiumBorder()),
     padding: _all(const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0)),
+    minimumSize: _all(const Size(0, 36)),
+    textStyle: _all(_buttonSecondaryText(colors.primary)),
+    foregroundColor: _resolve<Color>((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return colors.onSurface.withValues(alpha: 0.38);
+      }
+      return colors.primary;
+    }),
     overlayColor: _resolve<Color?>((states) {
       if (states.contains(WidgetState.pressed)) {
+        return colors.primary.withValues(alpha: 0.12);
+      }
+      if (states.contains(WidgetState.focused)) {
+        return colors.primary.withValues(alpha: 0.10);
+      }
+      if (states.contains(WidgetState.hovered)) {
         return colors.primary.withValues(alpha: 0.06);
       }
       return null;
@@ -213,35 +287,6 @@ class AppTheme {
       color: colors.onSurface,
     ),
     contentTextStyle: TextStyle(fontSize: 15, color: colors.onSurface),
-  );
-
-  static TextTheme _buildTextTheme(AppColors colors) => TextTheme(
-    headlineLarge: _h1(colors.onSurface),
-    headlineMedium: TextStyle(
-      fontSize: 24,
-      fontWeight: FontWeight.w400,
-      height: 1.2,
-      color: colors.onSurface,
-    ),
-    headlineSmall: TextStyle(
-      fontSize: 24,
-      fontWeight: FontWeight.w400,
-      height: 1.2,
-      color: colors.onSurface,
-    ),
-    titleLarge: _h2(colors.onSurface),
-    titleMedium: _h2(colors.onSurface),
-    titleSmall: _h2(colors.onSurface, size: 16, weight: FontWeight.w400),
-    bodyLarge: _body(colors.onSurface, size: 16),
-    bodyMedium: _body(colors.onSurface, size: 12),
-    bodySmall: _body(colors.onSurface, size: 12),
-    labelLarge: _label(colors.primaryText, size: 10, weight: FontWeight.w600),
-    labelMedium: _label(
-      colors.secondaryText,
-      size: 10,
-      weight: FontWeight.w400,
-    ),
-    labelSmall: _label(colors.tertiaryText, size: 10, weight: FontWeight.w400),
   );
 
   static NavigationBarThemeData _navigationBar(AppColors colors) =>
@@ -464,10 +509,10 @@ class AppTheme {
       switchTheme: _switch(colors),
       popupMenuTheme: _popupMenu(colors),
       scaffoldBackgroundColor: colors.background,
-      pageTransitionsTheme: const PageTransitionsTheme(
+      pageTransitionsTheme: PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          for (final p in TargetPlatform.values)
+            p: const GlassSafeTransitions(),
         },
       ),
       scrollbarTheme: ScrollbarThemeData(

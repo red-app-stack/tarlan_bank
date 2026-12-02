@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/app/app.dart';
@@ -19,6 +20,8 @@ Future<void> main() async {
   // liquid_glass_easy needs no root wrapper: engine switches, blur policy and
   // shader warm-up live in initGlass (utils/themes/glass_settings.dart).
   await initGlass();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(
     ProviderScope(
       overrides: [

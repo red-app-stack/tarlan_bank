@@ -6,8 +6,7 @@ import 'package:tarlan_bank/core/router/app_navigation.dart';
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
 import 'package:tarlan_bank/core/theme/glass_settings.dart';
 import 'package:tarlan_bank/core/widgets/app_icons.dart';
-import 'package:tarlan_bank/core/widgets/app_snack_bar.dart'
-    show showAppSnackBar;
+import 'package:tarlan_bank/core/widgets/app_snack_bar.dart';
 import 'package:tarlan_bank/core/widgets/glass_widget_grid.dart';
 import 'package:tarlan_bank/core/widgets/screen_padding.dart';
 import 'package:tarlan_bank/core/widgets/section_header.dart';
@@ -48,6 +47,55 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     navigateTo(context, Routes.createAccount, arguments: {'extra': type});
   }
 
+  /// TEMP test view for AppSnackBar: one button per variant with realistic
+  /// example data so each glass accent and action icon can be eyeballed on
+  /// device. Remove once these strings are wired into the real flows they
+  /// belong to (auth timeout, security settings, product creation, ...).
+  Widget _snackbarDemo(AppLocalizations l) {
+    TextButton demo(String label, void Function() onTap) =>
+        TextButton(onPressed: () => onTap(), child: Text(label));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        SectionHeader(title: 'Snackbar demo'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            demo('Rates', () => AppSnackBar.info(l.exchangeRatesUpdated)),
+            demo('Transfer ok', () => AppSnackBar.success(l.transferSuccess)),
+            demo(
+              'Debit',
+              () => AppSnackBar.success(l.productCreated('Debit account')),
+            ),
+            demo(
+              'Credit',
+              () => AppSnackBar.success(l.productCreated('Credit loan')),
+            ),
+            demo(
+              'Deposit',
+              () => AppSnackBar.success(l.productCreated('Savings deposit')),
+            ),
+            demo('Signed out', () => AppSnackBar.info(l.signedOut)),
+            demo('Timed out', () => AppSnackBar.warning(l.sessionTimedOut)),
+            demo('Delete req.', () => AppSnackBar.warning(l.deleteRequestSent)),
+            demo('Password', () => AppSnackBar.success(l.passwordUpdated)),
+            demo('PIN', () => AppSnackBar.success(l.pinCodeUpdated)),
+            demo('Confirm fail', () => AppSnackBar.error(l.confirmationFailed)),
+            demo(
+              'Transfer fail',
+              () => AppSnackBar.error(
+                l.transferFailedError(l.transferServerError),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   List<GlassGridItem> _widgets(AppLocalizations l) => [
     GlassGridItem(
       id: 'transfers',
@@ -83,7 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       id: 'agent',
       iconPath: AppIcons.aiAgent,
       title: l.chatBotName,
-      onTap: () => _open(Routes.menuChatbot),
+      onTap: () => _open(Routes.homeChatbot),
     ),
   ];
 
@@ -132,29 +180,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     spacing: 24,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // TEMP demo: tap to show snack one, it auto-dismisses,
-                      // then snack two appears 3 seconds later.
-                      SectionHeader(
-                        title: 'Snackbar demo',
-                        buttonLabel: 'Snack',
-                        buttonIcon: AppIcons.edit,
-                        onPressed: () {
-                          showAppSnackBar(
-                            context,
-                            message: 'First snackbar',
-                            title: 'One',
-                            duration: const Duration(seconds: 2),
-                          );
-                          Future.delayed(const Duration(seconds: 3), () {
-                            if (!context.mounted) return;
-                            showAppSnackBar(
-                              context,
-                              message: 'Second snackbar',
-                              title: 'Two',
-                            );
-                          });
-                        },
-                      ),
                       const DebitBalance(),
                       AccountsStrip(onOpenNew: () => startOpenAccount),
                       GlassWidgetGrid(
@@ -206,6 +231,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ],
                       ),
+                      _snackbarDemo(l),
                     ],
                   ),
                 ),

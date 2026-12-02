@@ -10,6 +10,7 @@ class UserProfile {
     required this.phoneNumber,
     required this.photoUrl,
     required this.role,
+    this.iin = '',
     this.createdAt,
     this.updatedAt,
   });
@@ -20,6 +21,9 @@ class UserProfile {
   final String phoneNumber;
   final String photoUrl;
   final String role;
+
+  /// Individual identification number; empty when the document has none.
+  final String iin;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -46,6 +50,7 @@ class UserProfile {
       phoneNumber: phone,
       photoUrl: _string(map['profilePictureUrl']),
       role: _string(map['role'], fallback: 'customer'),
+      iin: _string(map['iin']),
       createdAt: _date(map['createdAt']),
       updatedAt: _date(map['updatedAt']),
     );
@@ -57,6 +62,7 @@ class UserProfile {
     'phoneNumber': phoneNumber,
     'profilePictureUrl': photoUrl,
     'role': role,
+    if (iin.isNotEmpty) 'iin': iin,
     if (createdAt != null) 'createdAt': Timestamp.fromDate(createdAt!),
     if (updatedAt != null) 'updatedAt': Timestamp.fromDate(updatedAt!),
   };

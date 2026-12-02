@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:liquid_glass_easy/liquid_glass_easy.dart'
     show LiquidGlassLens, LiquidGlassShape;
 import 'package:material_ui/material_ui.dart';
@@ -26,44 +24,27 @@ class GlassPageAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-            child: ColoredBox(
-              color: theme.colorScheme.surface.withValues(alpha: .5),
-              child: SizedBox(
-                height: MediaQuery.paddingOf(context).top,
-                width: double.infinity,
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: LiquidGlassLens(
-            style: themedGlassStyle(theme, shape: _shape),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: SizedBox(
-                height: 40,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    title,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: LiquidGlassLens(
+        style: themedGlassStyle(theme, shape: _shape),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: SizedBox(
+            height: 40,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

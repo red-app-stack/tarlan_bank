@@ -33,7 +33,7 @@ const Set<String> _allowedRoutes = {
   // Overlays outside the shell.
   Routes.profile,
   Routes.chatbot,
-  Routes.menuChatbot,
+  Routes.homeChatbot,
   // Legacy aliases (navigateToGlobal maps these to current paths).
   Routes.paymentHistory,
   Routes.transferHistory,

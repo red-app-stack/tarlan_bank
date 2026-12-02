@@ -57,7 +57,7 @@ class TransferLookupState {
 
 class TransferLookupNotifier extends Notifier<TransferLookupState> {
   final _guard = RecipientLookupGuard(
-    maxFailures: 5,
+    maxFailures: 10,
     cooldown: const Duration(minutes: 2),
   );
 

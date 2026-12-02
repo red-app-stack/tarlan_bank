@@ -1,5 +1,6 @@
 import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tarlan_bank/core/theme/theme_extension.dart';
 import 'package:tarlan_bank/core/widgets/app_icons.dart';
 
 /// Aspect ratio (width / height) for a single account: a full-width banner.
@@ -81,6 +82,20 @@ class AccountCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Image.asset(imagePath, fit: BoxFit.cover),
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentGeometry.topCenter,
+                          end: AlignmentGeometry.bottomCenter,
+                          colors: [
+                            theme.extension<Extra>()!.scrimGradientStart!,
+                            theme.extension<Extra>()!.scrimGradientEnd!,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: Column(

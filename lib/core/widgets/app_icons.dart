@@ -40,18 +40,27 @@ class AppIcons {
   static const String flashlightOn = 'assets/icons/scan/flashlight_on.svg';
 
   // ── ACTION (standalone controls) ─────────────────────────────
+  static const String check = 'assets/icons/action/check.svg';
+  static const String error = 'assets/icons/action/error.svg';
+  static const String info = 'assets/icons/action/info.svg';
+  static const String question = 'assets/icons/action/question.svg';
+  static const String warning = 'assets/icons/action/warning.svg';
   static const String attention = 'assets/icons/action/attention.svg';
   static const String back = 'assets/icons/action/back.svg';
   static const String biometry = 'assets/icons/action/biometry.svg';
   static const String clear = 'assets/icons/action/clear.svg';
+  static const String delete = 'assets/icons/action/delete.svg';
+  static const String fingerprint = 'assets/icons/action/fingerprint.svg';
   static const String convert = 'assets/icons/action/convert.svg';
   static const String document = 'assets/icons/action/document.svg';
   static const String emptyList = 'assets/icons/action/empty_list.svg';
   static const String exit = 'assets/icons/action/exit.svg';
   static const String filter = 'assets/icons/action/filter.svg';
   static const String geolocation = 'assets/icons/action/geolocation.svg';
+  static const String language = 'assets/icons/action/language.svg';
   static const String lock = 'assets/icons/action/lock.svg';
   static const String other = 'assets/icons/action/other.svg';
+  static const String palette = 'assets/icons/action/palette.svg';
   static const String settings = 'assets/icons/action/settings.svg';
   static const String time = 'assets/icons/action/time.svg';
   static const String transfer = 'assets/icons/action/transfer.svg';
@@ -59,19 +68,18 @@ class AppIcons {
   static const String withdraw = 'assets/icons/action/withdraw.svg';
   static const String worldwide = 'assets/icons/action/worldwide.svg';
 
+  static const String screenProtect = 'assets/icons/action/screen_protect.svg';
+  static const String accessCode = 'assets/icons/action/access_code.svg';
+
   // ── WIDGET (product / service icons; artwork still pending) ─
-  static const String accessCode = 'assets/icons/widget/access_code.svg';
   static const String accounts = 'assets/icons/widget/accounts.svg';
   static const String atm = 'assets/icons/widget/atm.svg';
   static const String branch = 'assets/icons/widget/branch.svg';
   static const String card = 'assets/icons/widget/card.svg';
   static const String face = 'assets/icons/widget/face.svg';
-  static const String fingerprint = 'assets/icons/widget/fingerprint.svg';
   static const String installment = 'assets/icons/widget/installment.svg';
-  static const String language = 'assets/icons/widget/language.svg';
   static const String limits = 'assets/icons/widget/limits.svg';
   static const String phone = 'assets/icons/widget/phone.svg';
-  static const String screenProtect = 'assets/icons/widget/screen_protect.svg';
   static const String security = 'assets/icons/widget/security.svg';
   static const String smartphone = 'assets/icons/widget/smartphone.svg';
   static const String subscriptions = 'assets/icons/widget/subscriptions.svg';

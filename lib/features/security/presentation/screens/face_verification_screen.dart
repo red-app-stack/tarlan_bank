@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:tarlan_bank/app/providers/service_providers.dart';
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
+import 'package:tarlan_bank/core/widgets/app_icons.dart';
 import 'package:tarlan_bank/core/widgets/app_snack_bar.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 import 'package:tarlan_bank/features/security/domain/face_gate.dart';
@@ -316,7 +317,7 @@ class _FaceVerificationScreenState extends ConsumerState<FaceVerificationScreen>
           context,
           fromTop: true,
           endPositionOffset: 1,
-          icon: Icons.support_agent_rounded,
+          iconAsset: AppIcons.question,
           message: l.faceSupportSent,
         );
       }

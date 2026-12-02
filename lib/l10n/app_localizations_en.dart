@@ -432,6 +432,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'If you don\'t specify an amount, the sender can enter it when scanning your QR code';
 
   @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get flashlight => 'Flashlight';
+
+  @override
   String get transferVerb => 'Transfer';
 
   @override
@@ -590,13 +596,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auSettingsThemeSubtitle => 'Choose light, dark, or system theme';
 
   @override
-  String get auThemeSystem => 'System';
+  String get auThemeSystem => 'System default';
 
   @override
-  String get auThemeLight => 'Light';
+  String get auThemeLight => 'Light theme';
 
   @override
-  String get auThemeDark => 'Dark';
+  String get auThemeDark => 'Dark theme';
 
   @override
   String get auSettingsQuickToggleTitle => 'Quick theme switch';
@@ -606,13 +612,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap to switch between light and dark';
 
   @override
-  String get auCodeCreateTitle => 'Create an access code';
+  String get auCodeTitle => 'Access code';
 
   @override
-  String get auCodeRepeatTitle => 'Repeat the access code';
+  String get auCodeCreateSubtitle => 'Create your access code';
 
   @override
-  String get auCodeEnterTitle => 'Enter the access code';
+  String get auCodeRepeatSubtitle => 'Repeat your access code';
+
+  @override
+  String get auCodeEnterSubtitle => 'Enter your access code';
 
   @override
   String get auCodeResetButton => 'Reset access code';
@@ -707,7 +716,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auBiometricOperationsTitle => 'Biometric operations';
 
   @override
-  String get auBiometricOperationsDesc => 'Confirming transfers';
+  String get auBiometricOperationsDesc =>
+      'Confirming operations with biometrics';
 
   @override
   String get auDeleteAccountRequest => 'Request account deletion';
@@ -733,6 +743,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auProfileTitle => 'Profile';
+
+  @override
+  String get profileDataTitle => 'Data';
+
+  @override
+  String get profileIinLabel => 'Your IIN';
+
+  @override
+  String get profilePhoneLabel => 'Your phone number';
+
+  @override
+  String get profileEmailLabel => 'Your Email';
+
+  @override
+  String get profileOptionsTitle => 'Options';
+
+  @override
+  String get profileLanguageLabel => 'Language';
+
+  @override
+  String get currentLanguageName => 'English language';
+
+  @override
+  String get profileAppearanceLabel => 'Appearance';
 
   @override
   String get auMyNotifications => 'My notifications';
@@ -862,7 +896,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversionDesc => 'Currency exchange';
 
   @override
-  String get bankQr => 'Bank QR';
+  String get bankQr => 'QR Code';
 
   @override
   String get bankQrDesc => 'Create a QR to receive money';
@@ -1355,4 +1389,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePictureFailed => 'Could not update the profile photo';
+
+  @override
+  String get exchangeRatesUpdated => 'Exchange rates updated';
+
+  @override
+  String get signedOut => 'Signed out of your account';
+
+  @override
+  String get sessionTimedOut =>
+      'Session timed out after 5 minutes of inactivity';
+
+  @override
+  String productCreated(String account) {
+    return '$account created';
+  }
+
+  @override
+  String get passwordUpdated => 'Password updated';
+
+  @override
+  String get pinCodeUpdated => 'PIN code updated';
+
+  @override
+  String get deleteRequestSent => 'Delete account request sent';
+
+  @override
+  String get confirmationFailed => 'Confirmation failed';
+
+  @override
+  String transferFailedError(String error) {
+    return 'Transfer failed: $error';
+  }
 }

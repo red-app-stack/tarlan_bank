@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -150,31 +151,64 @@ class _TarlanBankAppState extends ConsumerState<TarlanBankApp> {
     AppSnackBar.initFromRouter(router);
 
     return InactivityGuard(
-      child: MaterialApp.router(
-        onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: themeMode,
-        routerConfig: router,
-        locale: ref.watch(localeProvider),
-        localeResolutionCallback: (locale, supportedLocales) {
-          if (locale == null) return null;
-          for (final supported in supportedLocales) {
-            if (supported.languageCode == locale.languageCode) return supported;
-          }
-          return supportedLocales.first;
-        },
-        // material_ui owns MaterialLocalizations; Flutter's global delegate is
-        // a different (deprecated in 3.50) type — never mix them.
-        localizationsDelegates: [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-      ),
+      child:
+          // AnnotatedRegion<SystemUiOverlayStyle>(value: const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarBrightness: ), child:
+          MaterialApp.router(
+            onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: themeMode,
+            routerConfig: router,
+            locale: ref.watch(localeProvider),
+            localeResolutionCallback: (locale, supportedLocales) {
+              if (locale == null) return null;
+              for (final supported in supportedLocales) {
+                if (supported.languageCode == locale.languageCode) {
+                  return supported;
+                }
+              }
+              return supportedLocales.first;
+            },
+            // material_ui owns MaterialLocalizations; Flutter's global delegate is
+            // a different (deprecated in 3.50) type — never mix them.
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) {
+              final topPadding = MediaQuery.paddingOf(context).top;
+              final cs = Theme.of(context).colorScheme;
+
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  ?child,
+                  if (topPadding > 0)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: topPadding,
+                      child: IgnorePointer(
+                        child: ClipRect(
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                            child: ColoredBox(
+                              color: cs.surface.withValues(alpha: 0.5),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+      // ),
     );
   }
 }

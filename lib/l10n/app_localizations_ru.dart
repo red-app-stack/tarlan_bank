@@ -434,6 +434,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если не указать сумму перевода, она может быть указана отправителем при сканировании вашего QR';
 
   @override
+  String get gallery => 'Галерея';
+
+  @override
+  String get flashlight => 'Фонарик';
+
+  @override
   String get transferVerb => 'Перевести';
 
   @override
@@ -593,13 +599,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите светлую, тёмную или системную тему';
 
   @override
-  String get auThemeSystem => 'Системная';
+  String get auThemeSystem => 'Как в системе';
 
   @override
-  String get auThemeLight => 'Светлая';
+  String get auThemeLight => 'Светлая тема';
 
   @override
-  String get auThemeDark => 'Тёмная';
+  String get auThemeDark => 'Тёмная тема';
 
   @override
   String get auSettingsQuickToggleTitle => 'Быстрое переключение темы';
@@ -609,13 +615,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нажмите для переключения между светлой и тёмной темой';
 
   @override
-  String get auCodeCreateTitle => 'Придумайте код доступа';
+  String get auCodeTitle => 'Код доступа';
 
   @override
-  String get auCodeRepeatTitle => 'Повторите код доступа';
+  String get auCodeCreateSubtitle => 'Придумайте Ваш код доступа';
 
   @override
-  String get auCodeEnterTitle => 'Введите код доступа';
+  String get auCodeRepeatSubtitle => 'Повторите Ваш код доступа';
+
+  @override
+  String get auCodeEnterSubtitle => 'Введите Ваш код доступа';
 
   @override
   String get auCodeResetButton => 'Сбросить код доступа';
@@ -687,13 +696,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось проверить код. Попробуйте снова';
 
   @override
-  String get auChangePassword => 'Смена пароля';
+  String get auChangePassword => 'Сменить пароль';
 
   @override
   String get auLinkedAccounts => 'Связанные аккаунты';
 
   @override
-  String get auChangeAccessCode => 'Изменить код доступа';
+  String get auChangeAccessCode => 'Сменить код доступа';
 
   @override
   String get auAuthorizationTitle => 'Авторизация';
@@ -702,7 +711,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get auBiometricLoginDesc => 'Вход в приложение с биометрией';
 
   @override
-  String get auScreenProtectionTitle => 'Защита от записи экрана';
+  String get auScreenProtectionTitle => 'Защита от записи';
 
   @override
   String get auScreenProtectionDesc => 'Скриншоты и запись экрана';
@@ -711,7 +720,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get auBiometricOperationsTitle => 'Операции с биометрией';
 
   @override
-  String get auBiometricOperationsDesc => 'Подтверждение переводов';
+  String get auBiometricOperationsDesc => 'Подтверждение операций биометрией';
 
   @override
   String get auDeleteAccountRequest => 'Запросить удаление учётной записи';
@@ -737,6 +746,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get auProfileTitle => 'Профиль';
+
+  @override
+  String get profileDataTitle => 'Данные';
+
+  @override
+  String get profileIinLabel => 'Ваш ИИН';
+
+  @override
+  String get profilePhoneLabel => 'Ваш номер телефона';
+
+  @override
+  String get profileEmailLabel => 'Ваша электронная почта';
+
+  @override
+  String get profileOptionsTitle => 'Опции';
+
+  @override
+  String get profileLanguageLabel => 'Язык';
+
+  @override
+  String get currentLanguageName => 'Русский язык';
+
+  @override
+  String get profileAppearanceLabel => 'Оформление';
 
   @override
   String get auMyNotifications => 'Мои уведомления';
@@ -866,7 +899,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get conversionDesc => 'Конвертация валют';
 
   @override
-  String get bankQr => 'Bank QR';
+  String get bankQr => 'QR код';
 
   @override
   String get bankQrDesc => 'Создайте QR для получения перевода';
@@ -1358,4 +1391,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profilePictureFailed => 'Не удалось обновить фото профиля';
+
+  @override
+  String get exchangeRatesUpdated => 'Курсы валют обновлены';
+
+  @override
+  String get signedOut => 'Вы вышли из аккаунта';
+
+  @override
+  String get sessionTimedOut => 'Сеанс завершён после 5 минут бездействия';
+
+  @override
+  String productCreated(String account) {
+    return '$account создан';
+  }
+
+  @override
+  String get passwordUpdated => 'Пароль обновлён';
+
+  @override
+  String get pinCodeUpdated => 'PIN-код обновлён';
+
+  @override
+  String get deleteRequestSent => 'Заявка на удаление аккаунта отправлена';
+
+  @override
+  String get confirmationFailed => 'Ошибка подтверждения';
+
+  @override
+  String transferFailedError(String error) {
+    return 'Перевод не выполнен: $error';
+  }
 }

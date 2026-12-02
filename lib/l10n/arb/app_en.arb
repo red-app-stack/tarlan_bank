@@ -177,6 +177,8 @@
   "create": "Create",
   "createQrCode": "Create QR code",
   "qrHint": "If you don't specify an amount, the sender can enter it when scanning your QR code",
+  "gallery": "Gallery",
+  "flashlight": "Flashlight",
   "transferVerb": "Transfer",
   "errorSelectCard": "Please select a card",
   "errorEnterAmount": "Please enter an amount",
@@ -255,14 +257,15 @@
   "auSettingsTitle": "Settings",
   "auSettingsThemeTitle": "App theme",
   "auSettingsThemeSubtitle": "Choose light, dark, or system theme",
-  "auThemeSystem": "System",
-  "auThemeLight": "Light",
-  "auThemeDark": "Dark",
+  "auThemeSystem": "System default",
+  "auThemeLight": "Light theme",
+  "auThemeDark": "Dark theme",
   "auSettingsQuickToggleTitle": "Quick theme switch",
   "auSettingsQuickToggleSubtitle": "Tap to switch between light and dark",
-  "auCodeCreateTitle": "Create an access code",
-  "auCodeRepeatTitle": "Repeat the access code",
-  "auCodeEnterTitle": "Enter the access code",
+  "auCodeTitle": "Access code",
+  "auCodeCreateSubtitle": "Create your access code",
+  "auCodeRepeatSubtitle": "Repeat your access code",
+  "auCodeEnterSubtitle": "Enter your access code",
   "auCodeResetButton": "Reset access code",
   "auCodeForgotButton": "Forgot access code?",
   "auCodeLocked": "Too many attempts. Try again in {time}",
@@ -300,7 +303,7 @@
   "auScreenProtectionTitle": "Screen recording protection",
   "auScreenProtectionDesc": "Screenshots and screen recording",
   "auBiometricOperationsTitle": "Biometric operations",
-  "auBiometricOperationsDesc": "Confirming transfers",
+  "auBiometricOperationsDesc": "Confirming operations with biometrics",
   "auDeleteAccountRequest": "Request account deletion",
   "auBiometricUnavailableDevice": "Biometrics are not available on this device",
   "auBiometricAuthRequired": "Biometric confirmation required",
@@ -309,6 +312,14 @@
   "auConfirmationRequired": "Confirmation required",
   "auDeleteConfirmHint": "Confirm account deletion.",
   "auProfileTitle": "Profile",
+  "profileDataTitle": "Data",
+  "profileIinLabel": "Your IIN",
+  "profilePhoneLabel": "Your phone number",
+  "profileEmailLabel": "Your Email",
+  "profileOptionsTitle": "Options",
+  "profileLanguageLabel": "Language",
+  "currentLanguageName": "English language",
+  "profileAppearanceLabel": "Appearance",
   "auMyNotifications": "My notifications",
   "auNotificationsTitle": "Notifications",
   "auAppLanguage": "App language",
@@ -351,7 +362,7 @@
   "transferInternational": "International transfers",
   "transferInternationalDesc": "Anywhere in the world",
   "conversionDesc": "Currency exchange",
-  "bankQr": "Bank QR",
+  "bankQr": "QR Code",
   "bankQrDesc": "Create a QR to receive money",
   "saved": "Saved",
   "cardDetails": "Card details",
@@ -505,5 +516,28 @@
   "profilePictureUpdated": "Profile photo updated",
   "profilePictureRemove": "Remove photo",
   "profilePictureRemoved": "Profile photo removed",
-  "profilePictureFailed": "Could not update the profile photo"
+  "profilePictureFailed": "Could not update the profile photo",
+  "exchangeRatesUpdated": "Exchange rates updated",
+  "signedOut": "Signed out of your account",
+  "sessionTimedOut": "Session timed out after 5 minutes of inactivity",
+  "productCreated": "{account} created",
+  "@productCreated": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordUpdated": "Password updated",
+  "pinCodeUpdated": "PIN code updated",
+  "deleteRequestSent": "Delete account request sent",
+  "confirmationFailed": "Confirmation failed",
+  "transferFailedError": "Transfer failed: {error}",
+  "@transferFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -910,6 +910,18 @@ abstract class AppLocalizations {
   /// **'If you don\'t specify an amount, the sender can enter it when scanning your QR code'**
   String get qrHint;
 
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @flashlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get flashlight;
+
   /// No description provided for @transferVerb.
   ///
   /// In en, this message translates to:
@@ -1213,19 +1225,19 @@ abstract class AppLocalizations {
   /// No description provided for @auThemeSystem.
   ///
   /// In en, this message translates to:
-  /// **'System'**
+  /// **'System default'**
   String get auThemeSystem;
 
   /// No description provided for @auThemeLight.
   ///
   /// In en, this message translates to:
-  /// **'Light'**
+  /// **'Light theme'**
   String get auThemeLight;
 
   /// No description provided for @auThemeDark.
   ///
   /// In en, this message translates to:
-  /// **'Dark'**
+  /// **'Dark theme'**
   String get auThemeDark;
 
   /// No description provided for @auSettingsQuickToggleTitle.
@@ -1240,23 +1252,29 @@ abstract class AppLocalizations {
   /// **'Tap to switch between light and dark'**
   String get auSettingsQuickToggleSubtitle;
 
-  /// No description provided for @auCodeCreateTitle.
+  /// No description provided for @auCodeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create an access code'**
-  String get auCodeCreateTitle;
+  /// **'Access code'**
+  String get auCodeTitle;
 
-  /// No description provided for @auCodeRepeatTitle.
+  /// No description provided for @auCodeCreateSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Repeat the access code'**
-  String get auCodeRepeatTitle;
+  /// **'Create your access code'**
+  String get auCodeCreateSubtitle;
 
-  /// No description provided for @auCodeEnterTitle.
+  /// No description provided for @auCodeRepeatSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter the access code'**
-  String get auCodeEnterTitle;
+  /// **'Repeat your access code'**
+  String get auCodeRepeatSubtitle;
+
+  /// No description provided for @auCodeEnterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your access code'**
+  String get auCodeEnterSubtitle;
 
   /// No description provided for @auCodeResetButton.
   ///
@@ -1435,7 +1453,7 @@ abstract class AppLocalizations {
   /// No description provided for @auBiometricOperationsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Confirming transfers'**
+  /// **'Confirming operations with biometrics'**
   String get auBiometricOperationsDesc;
 
   /// No description provided for @auDeleteAccountRequest.
@@ -1485,6 +1503,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get auProfileTitle;
+
+  /// No description provided for @profileDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get profileDataTitle;
+
+  /// No description provided for @profileIinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your IIN'**
+  String get profileIinLabel;
+
+  /// No description provided for @profilePhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number'**
+  String get profilePhoneLabel;
+
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Email'**
+  String get profileEmailLabel;
+
+  /// No description provided for @profileOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get profileOptionsTitle;
+
+  /// No description provided for @profileLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguageLabel;
+
+  /// No description provided for @currentLanguageName.
+  ///
+  /// In en, this message translates to:
+  /// **'English language'**
+  String get currentLanguageName;
+
+  /// No description provided for @profileAppearanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get profileAppearanceLabel;
 
   /// No description provided for @auMyNotifications.
   ///
@@ -1741,7 +1807,7 @@ abstract class AppLocalizations {
   /// No description provided for @bankQr.
   ///
   /// In en, this message translates to:
-  /// **'Bank QR'**
+  /// **'QR Code'**
   String get bankQr;
 
   /// No description provided for @bankQrDesc.
@@ -2667,6 +2733,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update the profile photo'**
   String get profilePictureFailed;
+
+  /// No description provided for @exchangeRatesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange rates updated'**
+  String get exchangeRatesUpdated;
+
+  /// No description provided for @signedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of your account'**
+  String get signedOut;
+
+  /// No description provided for @sessionTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Session timed out after 5 minutes of inactivity'**
+  String get sessionTimedOut;
+
+  /// No description provided for @productCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{account} created'**
+  String productCreated(String account);
+
+  /// No description provided for @passwordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated'**
+  String get passwordUpdated;
+
+  /// No description provided for @pinCodeUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code updated'**
+  String get pinCodeUpdated;
+
+  /// No description provided for @deleteRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account request sent'**
+  String get deleteRequestSent;
+
+  /// No description provided for @confirmationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation failed'**
+  String get confirmationFailed;
+
+  /// No description provided for @transferFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer failed: {error}'**
+  String transferFailedError(String error);
 }
 
 class _AppLocalizationsDelegate

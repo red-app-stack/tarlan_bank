@@ -1,83 +1,21 @@
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:liquid_glass_easy/liquid_glass_easy.dart'
-    show LiquidGlassFlex, LiquidGlassLens, LiquidGlassShape, LiquidGlassTouch;
 import 'package:material_ui/material_ui.dart';
-import 'package:tarlan_bank/app/shell/shell_top_bar.dart';
-import 'package:tarlan_bank/core/router/auth_intent.dart';
 import 'package:tarlan_bank/core/router/routes.dart'
-    show Routes, shellOverlayMarker, showShellTopBarFor;
+    show Routes, shellOverlayMarker;
 import 'package:tarlan_bank/core/router/shell_index_provider.dart';
 import 'package:tarlan_bank/core/router/system_back.dart';
-import 'package:tarlan_bank/core/theme/glass_settings.dart';
-import 'package:tarlan_bank/core/utils/formatters.dart';
-import 'package:tarlan_bank/core/widgets/app_icons.dart';
 import 'package:tarlan_bank/core/widgets/exit_app_dialog.dart';
-import 'package:tarlan_bank/core/widgets/liquid_motion.dart';
-import 'package:tarlan_bank/core/widgets/mesh_background.dart';
-import 'package:tarlan_bank/core/widgets/screen_padding.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 import 'package:tarlan_bank/features/security/providers/pin_gate_provider.dart';
-import 'package:tarlan_bank/l10n/app_localizations.dart';
 
-class _Tab {
-  final String path;
-  final String icon;
-  final String activeIcon;
-  final String Function(AppLocalizations) label;
-  final bool requiresAuth;
-
-  const _Tab({
-    required this.path,
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-    this.requiresAuth = false,
-  });
-}
-
-/// Order MUST match StatefulShellBranch order in app_router.dart.
-const _tabs = [
-  _Tab(
-    path: Routes.home,
-    icon: AppIcons.home,
-    activeIcon: AppIcons.homeActive,
-    label: lHome,
-  ),
-  _Tab(
-    path: Routes.qr,
-    icon: AppIcons.qr,
-    activeIcon: AppIcons.qrActive,
-    label: lQr,
-    requiresAuth: true,
-  ),
-  _Tab(
-    path: Routes.menu,
-    icon: AppIcons.menu,
-    activeIcon: AppIcons.menuActive,
-    label: lServices,
-  ),
-];
-
-/// Full-capsule outline of the 64pt bottom bar.
-const LiquidGlassShape _navBarShape =
-    LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 64);
-
-/// The sliding selection capsule sits 6pt inside the bar.
-const LiquidGlassShape _navCapsuleShape =
-    LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 26);
-
-String lQr(AppLocalizations l) => l.bankQr;
-String lHome(AppLocalizations l) => l.home;
-String lServices(AppLocalizations l) => l.navServices;
-
-String _tabIcon(int index, bool selected) =>
-    selected ? _tabs[index].activeIcon : _tabs[index].icon;
-
-/// App shell: one router-driven navigation shell instead of a PageView and a
-/// GetX controller. Each tab owns its own StatefulShellBranch, so nested routes
-/// (e.g. /transfers/phone → /transfers/history) keep their own stack.
+/// Host for the three tab branches (StatefulShellRoute). It draws NO
+/// background or bars: the root [AppShell] owns those. This widget only keeps
+/// tab behaviour: pending tab/overlay requests, the profile-completeness
+/// check, system Back and syncing the selected tab into [shellIndexProvider].
+///
+/// Order of tabs MUST match StatefulShellBranch order in app_router.dart.
 class MainShell extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -88,16 +26,18 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell> {
-  final _searchController = TextEditingController();
+  static const _tabPaths = [Routes.home, Routes.qr, Routes.menu];
+
   late final GoRouter _router;
-  String _currentPath = Routes.home;
+  late final ShellBranchHandle _branchHandle;
   bool _routeUpdateScheduled = false;
 
   @override
   void initState() {
     super.initState();
     _router = GoRouter.of(context);
-    _currentPath = _router.routerDelegate.currentConfiguration.uri.path;
+    _branchHandle = ref.read(shellBranchHandleProvider)
+      ..shell = widget.navigationShell;
     _router.routerDelegate.addListener(_onRouteChanged);
     ref.listenManual<int>(shellIndexProvider, (_, next) {
       if (next != widget.navigationShell.currentIndex) {
@@ -109,7 +49,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     if (tab != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final index = _tabs.indexWhere((t) => t.path == tab);
+        final index = _tabPaths.indexOf(tab);
         if (index >= 0) {
           widget.navigationShell.goBranch(index, initialLocation: true);
           ref.read(shellIndexProvider.notifier).setIndex(index);
@@ -153,20 +93,18 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   @override
-  void dispose() {
-    _router.routerDelegate.removeListener(_onRouteChanged);
-    _searchController.dispose();
-    super.dispose();
+  void didUpdateWidget(MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _branchHandle.shell = widget.navigationShell;
   }
 
-  void _pushOverlay(String route) {
-    if (!ref.read(isFullUserProvider)) {
-      final origin = _router.routerDelegate.currentConfiguration.uri.path;
-      ref
-          .read(pendingAuthIntentProvider.notifier)
-          .request(AuthIntent(target: route, origin: origin));
+  @override
+  void dispose() {
+    _router.routerDelegate.removeListener(_onRouteChanged);
+    if (_branchHandle.shell == widget.navigationShell) {
+      _branchHandle.shell = null;
     }
-    context.push(route, extra: const {shellOverlayMarker: true});
+    super.dispose();
   }
 
   void _onRouteChanged() {
@@ -175,32 +113,11 @@ class _MainShellState extends ConsumerState<MainShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _routeUpdateScheduled = false;
       if (!mounted) return;
-      final latest = _router.routerDelegate.currentConfiguration.uri.path;
       final selected = widget.navigationShell.currentIndex;
       if (ref.read(shellIndexProvider) != selected) {
         ref.read(shellIndexProvider.notifier).setIndex(selected);
       }
-      if (latest == _currentPath) return;
-      setState(() => _currentPath = latest);
     });
-  }
-
-  void _onTap(int index, bool isFullUser) {
-    final tab = _tabs[index];
-    if (tab.requiresAuth && !isFullUser) {
-      final origin = _router.routerDelegate.currentConfiguration.uri.path;
-      ref
-          .read(pendingAuthIntentProvider.notifier)
-          .request(AuthIntent(target: tab.path, origin: origin));
-      context.push(Routes.login);
-      return;
-    }
-    if (index == widget.navigationShell.currentIndex) {
-      widget.navigationShell.goBranch(index, initialLocation: true);
-      return;
-    }
-    widget.navigationShell.goBranch(index);
-    ref.read(shellIndexProvider.notifier).setIndex(index);
   }
 
   /// System Back at the shell root: pop a pushed screen first, otherwise
@@ -221,227 +138,20 @@ class _MainShellState extends ConsumerState<MainShell> {
           // The app cannot close itself on every platform. Lock the session
           // instead: Firebase stays signed in, but the PIN gate re-challenges.
           ref.read(pinGateProvider.notifier).relock();
+          SystemNavigator.pop();
         }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = AppLocalizations.of(context);
-    final isFullUser = ref.watch(isFullUserProvider);
-    final profile = ref.watch(userProfileProvider).value;
-    final authUser = ref.watch(currentUserProvider);
-    final displayName = formatGreetingName(
-      profile?.fullName ?? authUser?.email ?? l.unknown,
-    );
-    final selected = widget.navigationShell.currentIndex.clamp(
-      0,
-      _tabs.length - 1,
-    );
-    final showTopBar = showShellTopBarFor(_currentPath);
-
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         await _handleSystemBack();
       },
-      child: MeshBackground(
-        // Constant seed: changing it on tab taps re-rasterises the backdrop and
-        // makes every glass surface look like it changes colour under a finger.
-        seed: 0,
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          extendBody: true,
-          extendBodyBehindAppBar: true,
-          appBar: showTopBar
-              ? ShellTopBar(
-                  searchController: _searchController,
-                  displayName: displayName,
-                  photoUrl: profile?.photoUrl ?? '',
-                  isLoggedIn: isFullUser,
-                  onProfileTap: () => _pushOverlay(Routes.profile),
-                  // The profile screen owns the notification settings section.
-                  onNotificationsTap: () => _pushOverlay(Routes.profile),
-                )
-              : null,
-          body: SafeArea(
-            top: false,
-            bottom: false,
-            child: SizedBox.expand(child: widget.navigationShell),
-          ),
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: screenSideMargin / 2),
-                  child: SizedBox(
-                    width: MediaQuery.sizeOf(context).width,
-                    child: _buildGlassSelectionNav(
-                      this,
-                      theme,
-                      l,
-                      isFullUser,
-                      selected,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-Widget _plainNavItem(
-  _MainShellState shell,
-  int index,
-  int selected,
-  ThemeData theme,
-  AppLocalizations l,
-  bool isFullUser,
-) {
-  final isSelected = index == selected;
-  final color = isSelected
-      ? theme.colorScheme.onPrimaryContainer
-      : theme.colorScheme.onSurfaceVariant;
-  // No InkWell here: its ripple is painted on a Material and cannot follow the
-  // sliding capsule, and the old 26pt radius never matched the 64pt cell. The
-  // capsule is the selection feedback; the press itself is LiquidPress.
-  return Tooltip(
-    message: _tabs[index].label(l),
-    child: LiquidPress(
-      semanticLabel: _tabs[index].label(l),
-      onTap: () => shell._onTap(index, isFullUser),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 2,
-        children: [
-          SvgPicture.asset(
-            _tabIcon(index, isSelected),
-            width: 22,
-            height: 22,
-            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-          ),
-          Text(
-            _tabs[index].label(l),
-            style: theme.textTheme.labelMedium?.copyWith(color: color),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-Widget _buildGlassSelectionNav(
-  _MainShellState shell,
-  ThemeData theme,
-  AppLocalizations l,
-  bool isFullUser,
-  int selected,
-) {
-  return LiquidSelectionBar(
-    selected: selected,
-    count: _tabs.length,
-    height: 64,
-    inset: 6,
-    barStyle: themedGlassStyle(theme, shape: _navBarShape),
-    // Bar under it is already frosted; use the gentle, tunable capsule
-    // refraction constants so labels are not distorted.
-    capsuleStyle: themedGlassStyle(
-      theme,
-      shape: _navCapsuleShape,
-      accent: theme.colorScheme.primaryContainer,
-      blur: 0,
-      refractionIndex: capsuleGlassRefractionIndex,
-      refractionWidth: capsuleGlassRefractionWidth,
-    ),
-    // A large surface: the barely-there flavour of the soft-body response.
-    touch: const LiquidGlassTouch.flexing(LiquidGlassFlex.subtle()),
-    itemBuilder: (context, index) =>
-        _plainNavItem(shell, index, selected, theme, l, isFullUser),
-  );
-}
-
-/// Glass bar + sliding capsule. The two lenses are siblings inside an
-/// unclipped Stack: a glass lens clips its children, so a capsule nested in
-/// the bar glass disappears at the edge tabs. `Curves.easeOutBack` overshoot
-/// is allowed to hover into the shell's 32px side margins.
-class GlassSelectionBar extends StatelessWidget {
-  const GlassSelectionBar({
-    super.key,
-    required this.selected,
-    required this.itemCount,
-    required this.theme,
-    required this.itemBuilder,
-  });
-
-  final int selected;
-  final int itemCount;
-  final ThemeData theme;
-  final Widget Function(int index) itemBuilder;
-
-  static const double barHeight = 64;
-  static const double inset = 6;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final itemWidth = constraints.maxWidth / itemCount;
-        return SizedBox(
-          width: double.infinity,
-          height: barHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.centerLeft,
-            children: [
-              Positioned.fill(
-                child: LiquidGlassLens(
-                  style: themedGlassStyle(theme, shape: _navBarShape),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 340),
-                curve: Curves.easeOutBack,
-                left: selected * itemWidth + inset,
-                top: inset,
-                bottom: inset,
-                width: itemWidth - inset * 2,
-                child: LiquidGlassLens(
-                  // Tint plus gentle, tunable refraction of the bar below.
-                  style: themedGlassStyle(
-                    theme,
-                    shape: _navCapsuleShape,
-                    accent: theme.colorScheme.primaryContainer,
-                    blur: 0,
-                    refractionIndex: capsuleGlassRefractionIndex,
-                    refractionWidth: capsuleGlassRefractionWidth,
-                  ),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              Row(
-                children: List.generate(
-                  itemCount,
-                  (index) => SizedBox(
-                    width: itemWidth,
-                    height: barHeight,
-                    child: itemBuilder(index),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+      child: widget.navigationShell,
     );
   }
 }

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart'
+    show LiquidGlassFlex, LiquidGlassLens, LiquidGlassShape, LiquidGlassTouch;
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:local_auth_darwin/types/auth_messages_ios.dart';
@@ -12,19 +15,24 @@ import 'package:tarlan_bank/core/platform/screen_protect_service.dart';
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
 import 'package:tarlan_bank/core/storage/secure_store.dart';
 import 'package:tarlan_bank/core/storage/user_settings.dart';
-import 'package:tarlan_bank/core/theme/theme_extension.dart';
+import 'package:tarlan_bank/core/theme/glass_settings.dart';
 import 'package:tarlan_bank/core/theme/theme_settings.dart';
 import 'package:tarlan_bank/core/widgets/app_icons.dart';
 import 'package:tarlan_bank/core/widgets/app_snack_bar.dart';
-import 'package:tarlan_bank/core/widgets/custom_card.dart';
-import 'package:tarlan_bank/core/widgets/list_item.dart';
-import 'package:tarlan_bank/core/widgets/menu_models.dart';
+import 'package:tarlan_bank/core/widgets/glass_switch.dart';
+import 'package:tarlan_bank/core/widgets/liquid_motion.dart';
 import 'package:tarlan_bank/core/widgets/screen_padding.dart';
+import 'package:tarlan_bank/core/widgets/section_header.dart';
 import 'package:tarlan_bank/features/auth/presentation/widgets/verification_dialog.dart';
 import 'package:tarlan_bank/features/auth/providers/account_deletion.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 import 'package:tarlan_bank/features/auth/providers/reauth_provider.dart';
 import 'package:tarlan_bank/l10n/app_localizations.dart';
+
+/// The three on/off preferences on this screen. Each one maps to exactly one
+/// field of [UserSettings] (see [_SecuritySettingsScreenState._load] and
+/// [_SecuritySettingsScreenState._save]).
+enum _Toggle { screenProtection, biometricLogin, biometricOperations }
 
 /// Security preferences. Every service is read from a Riverpod provider and
 /// navigation/dialogs use go_router + showDialog, no GetX service locator.
@@ -45,61 +53,72 @@ class _SecuritySettingsScreenState
   bool _canCheckBiometrics = false;
   bool _deleting = false;
 
-  final Map<String, bool> switchStates = {
-    AppIcons.fingerprint: false,
-    AppIcons.screenProtect: true,
-    AppIcons.face: false,
+  final Map<_Toggle, bool> _toggles = {
+    _Toggle.screenProtection: true,
+    _Toggle.biometricLogin: false,
+    _Toggle.biometricOperations: false,
   };
 
   @override
   void initState() {
     super.initState();
-    _loadSecuritySettings();
+    _load();
   }
 
-  Future<void> _loadSecuritySettings() async {
+  // ── Persistence ──────────────────────────────────────────────────────────
+
+  Future<void> _load() async {
     final settings = await _secureStore.loadSettings();
     if (settings != null && mounted) {
       setState(() {
-        switchStates[AppIcons.fingerprint] = settings.useBiometrics;
-        switchStates[AppIcons.screenProtect] = settings.screenProtection;
-        switchStates[AppIcons.face] = settings.biometricOperations;
+        _toggles[_Toggle.screenProtection] = settings.screenProtection;
+        _toggles[_Toggle.biometricLogin] = settings.useBiometrics;
+        _toggles[_Toggle.biometricOperations] = settings.biometricOperations;
       });
     }
     _canCheckBiometrics = await _auth.canCheckBiometrics;
   }
 
-  Future<void> _saveSecuritySettings() async {
-    final settings = UserSettings(
-      themeMode: ref.read(themeModeProvider),
-      useBiometrics: switchStates[AppIcons.fingerprint] ?? false,
-      screenProtection: switchStates[AppIcons.screenProtect] ?? false,
-      biometricOperations: switchStates[AppIcons.face] ?? false,
-    );
+  Future<void> _save() async {
+    final screenProtection = _toggles[_Toggle.screenProtection] ?? false;
 
-    if (switchStates[AppIcons.screenProtect] ?? true) {
+    if (screenProtection) {
       await ScreenProtect.enable();
     } else {
       await ScreenProtect.disable();
     }
 
-    await _secureStore.saveSettings(settings);
+    await _secureStore.saveSettings(
+      UserSettings(
+        themeMode: ref.read(themeModeProvider),
+        useBiometrics: _toggles[_Toggle.biometricLogin] ?? false,
+        screenProtection: screenProtection,
+        biometricOperations: _toggles[_Toggle.biometricOperations] ?? false,
+      ),
+    );
   }
 
-  Future<bool> _authenticateWithBiometrics({String? hint}) async {
+  // ── Feedback and authentication ──────────────────────────────────────────
+
+  void _showError(String message) {
+    if (!mounted) return;
+    showAppSnackBar(
+      context,
+      fromTop: true,
+      endPositionOffset: 1,
+      title: AppLocalizations.of(context).error,
+      message: message,
+    );
+  }
+
+  Future<bool> _authenticate({String? hint}) async {
     final l = AppLocalizations.of(context);
     if (_authInProgress) return false;
 
     setState(() => _authInProgress = true);
     try {
-      if (!_canCheckBiometrics && mounted) {
-        showAppSnackBar(
-          context,
-          fromTop: true,
-          endPositionOffset: 1,
-          title: l.error,
-          message: l.auBiometricUnavailableDevice,
-        );
+      if (!_canCheckBiometrics) {
+        _showError(l.auBiometricUnavailableDevice);
         return false;
       }
 
@@ -120,77 +139,66 @@ class _SecuritySettingsScreenState
         ],
       );
     } catch (_) {
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          fromTop: true,
-          endPositionOffset: 1,
-          title: l.error,
-          message: l.auBiometricUnavailable,
-        );
-      }
+      _showError(l.auBiometricUnavailable);
       return false;
     } finally {
       if (mounted) setState(() => _authInProgress = false);
     }
   }
 
-  Future<void> _handleSwitchToggle(String iconPath, bool newValue) async {
+  // ── Actions ──────────────────────────────────────────────────────────────
+
+  /// Turning a toggle ON needs a biometric check; turning it OFF does not.
+  Future<void> _onToggle(_Toggle toggle, bool value) async {
     final l = AppLocalizations.of(context);
     if (_authInProgress) return;
 
-    if (newValue) {
-      final authenticated = await _authenticateWithBiometrics(
-        hint: l.auBiometricChangeHint,
-      );
-      if (!authenticated) {
-        if (mounted) {
-          showAppSnackBar(
-            context,
-            fromTop: true,
-            endPositionOffset: 1,
-            title: l.error,
-            message: l.auBiometricAuthRequired,
-          );
-        }
+    if (value && !await _authenticate(hint: l.auBiometricChangeHint)) {
+      _showError(l.auBiometricAuthRequired);
+      return;
+    }
+
+    setState(() => _toggles[toggle] = value);
+    await _save();
+  }
+
+  Future<void> _onLinkTap(_SecurityLink link) async {
+    final l = AppLocalizations.of(context);
+
+    if (link.requiresAuth && _canCheckBiometrics) {
+      if (!await _authenticate(hint: l.auBiometricChangeHint)) {
+        _showError(l.auBiometricAuthRequired);
         return;
       }
     }
-
-    setState(() => switchStates[iconPath] = newValue);
-    await _saveSecuritySettings();
+    if (mounted) context.go(link.route);
   }
 
-  Future<void> _handleItemTap(MenuItem item) async {
+  Future<void> _requestDelete() async {
     final l = AppLocalizations.of(context);
-    if (item.routeArg == null || !mounted) return;
-
-    if (item.requiresAuth == true && _canCheckBiometrics) {
-      try {
-        final authenticated = await _authenticateWithBiometrics(
-          hint: l.auBiometricChangeHint,
-        );
-        if (!authenticated) throw Exception('Auth failed');
-        if (mounted) context.go(item.routeArg!);
-      } catch (_) {
-        if (mounted) {
-          showAppSnackBar(
-            context,
-            fromTop: true,
-            endPositionOffset: 1,
-            title: l.error,
-            message: l.auBiometricAuthRequired,
-          );
+    try {
+      if (_canCheckBiometrics) {
+        if (await _authenticate(hint: l.auDeleteConfirmHint)) {
+          await _deleteAccount();
+        }
+      } else if (mounted) {
+        _showError(l.auEmailConfirmationRequired);
+        if (await showEmailConfirmationDialog(
+          email: ref.read(currentUserProvider)?.email ?? '',
+          context: context,
+        )) {
+          await _deleteAccount();
         }
       }
-    } else {
-      context.go(item.routeArg!);
+    } catch (_) {
+      _showError(l.auConfirmationRequired);
     }
   }
 
   Future<void> _deleteAccount() async {
     final l = AppLocalizations.of(context);
     if (_deleting) return;
+
     setState(() => _deleting = true);
     try {
       await deleteAccountAndReset(ref);
@@ -206,211 +214,312 @@ class _SecuritySettingsScreenState
         context.go(Routes.reauth);
         return;
       }
-      showAppSnackBar(
-        context,
-        fromTop: true,
-        endPositionOffset: 1,
-        title: l.error,
-        message: l.auDeleteFailed,
-      );
+      _showError(l.auDeleteFailed);
     } catch (_) {
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          fromTop: true,
-          endPositionOffset: 1,
-          title: l.error,
-          message: l.auDeleteFailed,
-        );
-      }
+      _showError(l.auDeleteFailed);
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
   }
 
-  Future<void> _requestDelete() async {
-    final l = AppLocalizations.of(context);
-    try {
-      if (_canCheckBiometrics) {
-        if (await _authenticateWithBiometrics(hint: l.auDeleteConfirmHint)) {
-          await _deleteAccount();
-        }
-      } else if (mounted) {
-        showAppSnackBar(
-          context,
-          fromTop: true,
-          endPositionOffset: 1,
-          title: l.error,
-          message: l.auEmailConfirmationRequired,
-        );
-        if (await showEmailConfirmationDialog(
-          email: ref.read(currentUserProvider)?.email ?? '',
-          context: context,
-        )) {
-          await _deleteAccount();
-        }
-      }
-    } catch (_) {
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          fromTop: true,
-          endPositionOffset: 1,
-          title: l.error,
-          message: l.auConfirmationRequired,
-        );
-      }
-    }
-  }
+  // ── UI ───────────────────────────────────────────────────────────────────
 
-  List<MenuSection> _sections(AppLocalizations l) => [
-    MenuSection(
-      title: null,
-      items: [
-        MenuItem(
-          icon: AppIcons.lock,
-          title: l.auChangePassword,
-          routeArg: Routes.changePassword,
-          requiresAuth: true,
-        ),
-        MenuItem(
-          icon: AppIcons.accounts,
-          title: l.auLinkedAccounts,
-          routeArg: Routes.linkedAccounts,
-        ),
-        MenuItem(
-          icon: AppIcons.accessCode,
-          title: l.auChangeAccessCode,
-          routeArg:
-              '${Routes.codeEntering}?mode=create&target='
-              '${Uri.encodeQueryComponent(Routes.menuSecurity)}',
-          requiresAuth: true,
-        ),
-        MenuItem(
-          icon: AppIcons.fingerprint,
-          title: l.auAuthorizationTitle,
-          description: l.auBiometricLoginDesc,
-          endElement: 'switch',
-        ),
-        MenuItem(
-          icon: AppIcons.screenProtect,
-          title: l.auScreenProtectionTitle,
-          description: l.auScreenProtectionDesc,
-          endElement: 'switch',
-        ),
-        MenuItem(
-          icon: AppIcons.face,
-          title: l.auBiometricOperationsTitle,
-          description: l.auBiometricOperationsDesc,
-          endElement: 'switch',
-        ),
-      ],
+  List<_SecurityLink> _links(AppLocalizations l) => [
+    _SecurityLink(
+      icon: AppIcons.lock,
+      title: l.auChangePassword,
+      route: Routes.changePassword,
+      requiresAuth: true,
+    ),
+    _SecurityLink(
+      icon: AppIcons.accessCode,
+      title: l.auChangeAccessCode,
+      route:
+          '${Routes.codeEntering}?mode=create&target='
+          '${Uri.encodeQueryComponent(Routes.menuSecurity)}',
+      requiresAuth: true,
+    ),
+  ];
+
+  List<_SecurityToggle> _switches(AppLocalizations l) => [
+    _SecurityToggle(
+      toggle: _Toggle.screenProtection,
+      icon: AppIcons.screenProtect,
+      title: l.auScreenProtectionTitle,
+      subtitle: l.auScreenProtectionDesc,
+    ),
+    _SecurityToggle(
+      toggle: _Toggle.biometricLogin,
+      icon: AppIcons.fingerprint,
+      title: l.auAuthorizationTitle,
+      subtitle: l.auBiometricLoginDesc,
+    ),
+    _SecurityToggle(
+      toggle: _Toggle.biometricOperations,
+      icon: AppIcons.biometry,
+      title: l.auBiometricOperationsTitle,
+      subtitle: l.auBiometricOperationsDesc,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l = AppLocalizations.of(context);
-    final sections = _sections(l);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: Padding(
-          padding: screenPadding,
-          child: Column(
-            spacing: 24,
-            children: [
-              CustomCard(
-                label: l.securitySettings,
-                padding: const EdgeInsets.all(4),
-                mainAxisAlignment: MainAxisAlignment.start,
-                startWidget: IconButton(
-                  icon: Icon(
-                    Icons.arrow_back_ios_rounded,
-                    size: 24,
-                    color: Theme.of(context).colorScheme.primary,
+        top: false,
+        bottom: false,
+        child:
+            // ScrollConfiguration(
+            // behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
+            // child: SingleChildScrollView(
+            Padding(
+              padding: screenPadding,
+              child: Column(
+                spacing: 24,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionHeader(title: l.auSettingsTitle),
+                  Column(
+                    spacing: 12,
+                    children: [
+                      for (final link in _links(l))
+                        _LinkTile(link: link, onTap: () => _onLinkTap(link)),
+                      for (final item in _switches(l))
+                        _SwitchTile(
+                          item: item,
+                          value: _toggles[item.toggle] ?? false,
+                          onChanged: (value) => _onToggle(item.toggle, value),
+                        ),
+                    ],
                   ),
-                  onPressed: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go(Routes.menu);
-                    }
-                  },
-                ),
-              ),
-              ...sections.map(
-                (section) => Column(
-                  children: [
-                    CustomCard(
-                      label: section.title,
-                      labelStyle: theme.textTheme.titleLarge,
-                      padding: EdgeInsets.zero,
-                      topRowPadding: const EdgeInsets.only(
-                        left: 16,
-                        right: 16,
-                        top: 16,
-                      ),
-                      child: Column(
-                        children: section.items.map((item) {
-                          final isSwitch = item.endElement == 'switch';
-                          return ListItem.vertical(
-                            svgPath: item.icon,
-                            iconSize: 36,
-                            title: item.title,
-                            subtitle: item.description,
-                            trailing: isSwitch
-                                ? Switch(
-                                    value: switchStates[item.icon] ?? false,
-                                    onChanged: (value) =>
-                                        _handleSwitchToggle(item.icon, value),
-                                    activeThumbColor:
-                                        theme.colorScheme.onPrimary,
-                                    activeTrackColor: theme.colorScheme.primary,
-                                    inactiveThumbColor: theme
-                                        .colorScheme
-                                        .surfaceContainerLowest,
-                                    inactiveTrackColor: theme
-                                        .extension<Extra>()
-                                        ?.tertiaryText,
-                                    trackOutlineColor: WidgetStateProperty.all(
-                                      Colors.transparent,
-                                    ),
-                                  )
-                                : const SizedBox(),
-                            onTap: isSwitch ? null : () => _handleItemTap(item),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    SizedBox(height: MediaQuery.of(context).size.height * 0.02),
-                  ],
-                ),
-              ),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onLongPress: () {},
-                  onTap: _requestDelete,
-                  borderRadius: BorderRadius.circular(30),
-                  splashFactory: InkRipple.splashFactory,
-                  splashColor: theme.colorScheme.error.withValues(alpha: 0.08),
-                  highlightColor: theme.colorScheme.error.withValues(
-                    alpha: 0.04,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
+                  Spacer(),
+                  TextButton(
+                    onPressed: _requestDelete,
                     child: Text(
                       l.auDeleteAccountRequest,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: Color(0xffff6767)),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+              // ),
+            ),
+      ),
+    );
+  }
+}
+
+// ── Data ───────────────────────────────────────────────────────────────────
+
+/// A row that navigates somewhere.
+class _SecurityLink {
+  const _SecurityLink({
+    required this.icon,
+    required this.title,
+    required this.route,
+    this.requiresAuth = false,
+  });
+
+  final String icon;
+  final String title;
+  final String route;
+  final bool requiresAuth;
+}
+
+/// A row with an on/off switch.
+class _SecurityToggle {
+  const _SecurityToggle({
+    required this.toggle,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final _Toggle toggle;
+  final String icon;
+  final String title;
+  final String subtitle;
+}
+
+// ── Widgets ────────────────────────────────────────────────────────────────
+
+/// Navigation row: `secondaryContainer` glass, the whole tile is tappable.
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({required this.link, required this.onTap});
+
+  final _SecurityLink link;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return _GlassTile(
+      accent: cs.secondaryContainer,
+      iconColor: cs.onSecondaryContainer,
+      icon: link.icon,
+      title: link.title,
+      onTap: onTap,
+    );
+  }
+}
+
+/// Preference row: `primaryContainer` glass with a [GlassSwitch].
+class _SwitchTile extends StatelessWidget {
+  const _SwitchTile({
+    required this.item,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final _SecurityToggle item;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return _GlassTile(
+      accent: cs.primaryContainer,
+      iconColor: cs.onPrimaryContainer,
+      icon: item.icon,
+      title: item.title,
+      subtitle: item.subtitle,
+      trailing: GlassSwitch(
+        value: value,
+        onChanged: onChanged,
+        semanticLabel: item.title,
+      ),
+    );
+  }
+}
+
+/// The glass container every row sits in: icon, title (labelMedium), optional
+/// subtitle (labelSmall) and an optional trailing widget.
+///
+/// Passing [onTap] makes the whole tile a button that squashes and flexes
+/// under the finger; without it the tile is static (the trailing widget
+/// handles its own taps).
+class _GlassTile extends StatelessWidget {
+  const _GlassTile({
+    required this.accent,
+    required this.iconColor,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  final Color accent;
+  final Color iconColor;
+  final String icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  static const double _iconSize = 24;
+  static const LiquidGlassShape _shape = LiquidGlassShape.squircle(
+    cornerRadius: 56,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final subtitle = this.subtitle;
+    final trailing = this.trailing;
+    final onTap = this.onTap;
+
+    final Widget content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        spacing: 16,
+        children: [
+          SvgPicture.asset(
+            icon,
+            width: _iconSize,
+            height: _iconSize,
+            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.labelMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.labelSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+
+    return LiquidGlassLens(
+      style: themedGlassStyle(
+        theme,
+        shape: _shape,
+        accent: accent,
+        blur: scrollGlassBlur,
+      ),
+      touch: onTap == null
+          ? null
+          : const LiquidGlassTouch.flexing(LiquidGlassFlex()),
+      child: onTap == null
+          ? content
+          : LiquidPress(
+              semanticLabel: title,
+              onTap: onTap,
+              pressedScale: 0.97,
+              child: content,
+            ),
+    );
+  }
+}
+
+class _DeleteAccountButton extends StatelessWidget {
+  const _DeleteAccountButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final error = theme.colorScheme.error;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: () {},
+        borderRadius: BorderRadius.circular(30),
+        splashFactory: InkRipple.splashFactory,
+        splashColor: error.withValues(alpha: 0.08),
+        highlightColor: error.withValues(alpha: 0.04),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(color: error),
           ),
         ),
       ),

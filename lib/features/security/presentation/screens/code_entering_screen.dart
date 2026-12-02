@@ -1,19 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:local_auth_darwin/local_auth_darwin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/app/providers/service_providers.dart';
+import 'package:tarlan_bank/app/shell/shell_hero.dart';
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
 import 'package:tarlan_bank/core/storage/user_settings.dart';
-import 'package:tarlan_bank/core/widgets/app_icons.dart';
+import 'package:tarlan_bank/core/utils/formatters.dart';
 import 'package:tarlan_bank/core/widgets/app_snack_bar.dart';
-import 'package:tarlan_bank/core/widgets/custom_card.dart';
-import 'package:tarlan_bank/core/widgets/frosted_app_bar.dart';
+import 'package:tarlan_bank/core/widgets/cached_user_avatar.dart';
 import 'package:tarlan_bank/features/accounts/providers/accounts_providers.dart';
 import 'package:tarlan_bank/features/auth/presentation/widgets/verification_dialog.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
@@ -118,20 +117,22 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
     final theme = Theme.of(context);
     final size = MediaQuery.of(context).size;
     final isLandscape = size.width > size.height;
+    final l = AppLocalizations.of(context);
     final profile = ref.watch(userProfileProvider).value;
     final authUser = ref.watch(currentUserProvider);
-    final fullName = profile?.fullName ?? '';
+    // Same fallback chain as the profile screen so the shared avatar and
+    // greeting name always resolve to something displayable.
+    final fullName = profile?.fullName ?? authUser?.email ?? l.unknown;
     final photoUrl = profile?.photoUrl ?? '';
     final email = profile?.email ?? authUser?.email ?? '';
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(left: 24.0, right: 24, top: 12.0),
-          child: isLandscape
-              ? _buildLandscapeLayout(theme, size, fullName, email, photoUrl)
-              : _buildPortraitLayout(theme, size, fullName, email, photoUrl),
-        ),
+        // removed full page padding, but add separate padding to elements to allow glass movement animations to flow freely without clipping edges
+        child: isLandscape
+            ? _buildLandscapeLayout(theme, size, fullName, email, photoUrl)
+            : _buildPortraitLayout(theme, size, fullName, email, photoUrl),
       ),
     );
   }
@@ -145,19 +146,13 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
   ) {
     return Column(
       children: [
-        _buildBackButton(theme),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: size.width / 2,
-          child: CustomCard(
-            child: Center(
-              child: buildUserCard(fullName, theme, size, photoUrl: photoUrl),
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        _buildAccessCodeLabel(theme),
         const SizedBox(height: 16),
+        _buildUserCard(theme, size, fullName, photoUrl),
+        const SizedBox(height: 16),
+        _buildAccessCodeTitle(theme),
+        const SizedBox(height: 8),
+        _buildAccessCodeLabel(theme),
+        Spacer(),
         PinCodeIndicators(
           length: _codeLength,
           entered: _enteredCode,
@@ -166,32 +161,31 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
           remaining: _lockoutRemaining,
           shake: _shakeController,
         ),
-        const SizedBox(height: 24),
-        Expanded(
-          child: PinKeypad(
-            locked: _inputBlocked,
-            showBiometric: !isCreatingCode && _biometricsEnabled,
-            onDigit: (v) {
-              if (_enteredCode.length < _codeLength) {
-                setState(() => _enteredCode += v);
-                _handleCodeEntry();
-              }
-            },
-            onDelete: () {
-              if (_enteredCode.isNotEmpty) {
-                setState(
-                  () => _enteredCode = _enteredCode.substring(
-                    0,
-                    _enteredCode.length - 1,
-                  ),
-                );
-              }
-            },
-            onBiometric: _authenticateWithBiometrics,
-          ),
+        const SizedBox(height: 16),
+        PinKeypad(
+          locked: _inputBlocked,
+          showBiometric: !isCreatingCode && _biometricsEnabled,
+          onDigit: (v) {
+            if (_enteredCode.length < _codeLength) {
+              setState(() => _enteredCode += v);
+              _handleCodeEntry();
+            }
+          },
+          onDelete: () {
+            if (_enteredCode.isNotEmpty) {
+              setState(
+                () => _enteredCode = _enteredCode.substring(
+                  0,
+                  _enteredCode.length - 1,
+                ),
+              );
+            }
+          },
+          onBiometric: _authenticateWithBiometrics,
         ),
+        const SizedBox(height: 16),
         _buildForgotCodeButton(theme, email),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
       ],
     );
   }
@@ -211,20 +205,7 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
             spacing: 24,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              _buildBackButton(theme),
-              SizedBox(
-                width: size.width / 4,
-                child: CustomCard(
-                  child: Center(
-                    child: buildUserCard(
-                      fullName,
-                      theme,
-                      size,
-                      photoUrl: photoUrl,
-                    ),
-                  ),
-                ),
-              ),
+              _buildUserCard(theme, size, fullName, photoUrl),
               _buildForgotCodeButton(theme, email),
             ],
           ),
@@ -275,30 +256,47 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
     );
   }
 
-  Widget _buildBackButton(ThemeData theme) {
-    return Align(
-      alignment: Alignment.topLeft,
-      child: fakeHero(
-        tag: 'ic_back',
-        child: IconButton(
-          icon: SvgPicture.asset(
-            AppIcons.back,
-            width: 32,
-            height: 32,
-            colorFilter: ColorFilter.mode(
-              theme.colorScheme.primary,
-              BlendMode.srcIn,
-            ),
+  /// Centered avatar + greeting name; the shared-element endpoint for
+  /// [ShellHeroTags.avatar] so it flies with the shell top bar / profile.
+  Widget _buildUserCard(
+    ThemeData theme,
+    Size size,
+    String fullName,
+    String photoUrl,
+  ) {
+    final cs = theme.colorScheme;
+    // Same avatar scaling as the profile screen's shared endpoint.
+    final avatarSize = 150 * size.width / 412;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ShellHero(
+          tag: ShellHeroTags.avatar,
+          child: CachedUserAvatar(
+            imageUrl: photoUrl,
+            initials: getInitials(fullName),
+            size: avatarSize,
+            backgroundColor: cs.primary.withValues(alpha: 0.1),
+            foregroundColor: cs.primary,
           ),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(Routes.menu);
-            }
-          },
         ),
-      ),
+        const SizedBox(height: 8),
+        ShellHeroText(
+          formatGreetingName(fullName),
+          tag: ShellHeroTags.name,
+          style: theme.textTheme.bodyLarge,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAccessCodeTitle(ThemeData theme) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Text(l.auCodeTitle, style: theme.textTheme.displayMedium),
     );
   }
 
@@ -308,8 +306,10 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Text(
         isCreatingCode
-            ? (creationStage == 0 ? l.auCodeCreateTitle : l.auCodeRepeatTitle)
-            : l.auCodeEnterTitle,
+            ? (creationStage == 0
+                  ? l.auCodeCreateSubtitle
+                  : l.auCodeRepeatSubtitle)
+            : l.auCodeEnterSubtitle,
         style: theme.textTheme.titleMedium?.copyWith(
           color: theme.colorScheme.outline,
           fontSize: 12,
@@ -366,14 +366,14 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
     final l = AppLocalizations.of(context);
     final isDisabled = isCreatingCode && creationStage == 0;
 
-    return ElevatedButton(
-      style: theme.elevatedButtonTheme.style?.copyWith(
-        backgroundColor: WidgetStateProperty.resolveWith<Color>((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return theme.colorScheme.surfaceContainerHighest;
-          }
-          return theme.colorScheme.primary;
-        }),
+    return TextButton(
+      // Low emphasis: muted label instead of the primary color.
+      style: TextButton.styleFrom(
+        foregroundColor: theme.colorScheme.primary,
+        disabledForegroundColor: theme.colorScheme.onSurface.withValues(
+          alpha: 0.38,
+        ),
+        textStyle: theme.textTheme.titleSmall,
       ),
       onPressed: isDisabled
           ? null
@@ -388,14 +388,7 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
               });
             }
           : () {},
-      child: Text(
-        isCreatingCode ? l.auCodeResetButton : l.auCodeForgotButton,
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: isDisabled
-              ? theme.colorScheme.onSurface.withValues(alpha: 0.5)
-              : theme.colorScheme.onPrimary,
-        ),
-      ),
+      child: Text(isCreatingCode ? l.auCodeResetButton : l.auCodeForgotButton),
     );
   }
 
@@ -626,7 +619,7 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
     final target = widget.targetRoute == null
         ? null
         : resumablePinTarget(widget.targetRoute!);
-    context.go(target ?? Routes.home);
+    context.pushReplacement(target ?? Routes.home);
   }
 
   @override

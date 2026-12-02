@@ -29,11 +29,13 @@ class AccountsStrip extends ConsumerWidget {
     final cardsAsync = ref.watch(cardsProvider);
     final fullName = ref.watch(userProfileProvider).value?.fullName ?? '';
 
-    final accounts =
+    final active =
         accountsAsync.value
             ?.where((a) => a.status == AccountStatus.active)
             .toList() ??
         const <Account>[];
+    final accounts = [...active, ...active, ...active];
+
     final cards = cardsAsync.value ?? const [];
     final loading = accountsAsync.isLoading || cardsAsync.isLoading;
     final aspectRatio = accountCardAspectRatio(accounts.length);

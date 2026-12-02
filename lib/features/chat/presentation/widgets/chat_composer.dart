@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tarlan_bank/core/widgets/app_icons.dart';
 
 import 'package:tarlan_bank/features/chat/presentation/widgets/chat_icons.dart';
 
@@ -51,7 +51,7 @@ class ChatEmptyState extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: SvgPicture.asset(ChatIcons.chatbot),
+                  child: AppIcons.svg(AppIcons.chatBot, color: cs.primary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -218,10 +218,7 @@ class SuggestionChipsState extends State<SuggestionChips> {
                   child: Center(
                     child: Text(
                       question,
-                      style: tt.labelMedium?.copyWith(
-                        color: cs.onSecondaryContainer,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: tt.labelMedium?.copyWith(height: 1),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

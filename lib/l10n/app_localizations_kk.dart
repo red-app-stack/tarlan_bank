@@ -432,6 +432,12 @@ class AppLocalizationsKk extends AppLocalizations {
       'Соманы көрсетпесеңіз, оны QR кодыңызды сканирлеген жіберуші енгізе алады';
 
   @override
+  String get gallery => 'Галерея';
+
+  @override
+  String get flashlight => 'Фонар';
+
+  @override
   String get transferVerb => 'Аудару';
 
   @override
@@ -591,13 +597,13 @@ class AppLocalizationsKk extends AppLocalizations {
       'Жарық, қараңғы немесе жүйелік тақырыпты таңдаңыз';
 
   @override
-  String get auThemeSystem => 'Жүйелік';
+  String get auThemeSystem => 'Жүйедегідей';
 
   @override
-  String get auThemeLight => 'Жарық';
+  String get auThemeLight => 'Жарық тақырып';
 
   @override
-  String get auThemeDark => 'Қараңғы';
+  String get auThemeDark => 'Қараңғы тақырып';
 
   @override
   String get auSettingsQuickToggleTitle => 'Тақырыпты жылдам ауыстыру';
@@ -607,13 +613,17 @@ class AppLocalizationsKk extends AppLocalizations {
       'Жарық пен қараңғы арасында ауысу үшін түртіңіз';
 
   @override
-  String get auCodeCreateTitle => 'Қол жеткізу кодын ойлап табыңыз';
+  String get auCodeTitle => 'Қол жеткізу коды';
 
   @override
-  String get auCodeRepeatTitle => 'Қол жеткізу кодын қайталаңыз';
+  String get auCodeCreateSubtitle =>
+      'Сіздің қол жеткізу кодыңызды ойлап табыңыз';
 
   @override
-  String get auCodeEnterTitle => 'Қол жеткізу кодын енгізіңіз';
+  String get auCodeRepeatSubtitle => 'Сіздің қол жеткізу кодыңызды қайталаңыз';
+
+  @override
+  String get auCodeEnterSubtitle => 'Сіздің қол жеткізу кодыңызды енгізіңіз';
 
   @override
   String get auCodeResetButton => 'Қол жеткізу кодын қалпына келтіру';
@@ -700,7 +710,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get auBiometricLoginDesc => 'Қолданбаға биометриямен кіру';
 
   @override
-  String get auScreenProtectionTitle => 'Экран жазудан қорғау';
+  String get auScreenProtectionTitle => 'Жазудан қорғау';
 
   @override
   String get auScreenProtectionDesc => 'Скриншоттар және экран жазу';
@@ -709,7 +719,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get auBiometricOperationsTitle => 'Биометриялық операциялар';
 
   @override
-  String get auBiometricOperationsDesc => 'Аударымдарды растау';
+  String get auBiometricOperationsDesc => 'Операцияларды биометриямен растау';
 
   @override
   String get auDeleteAccountRequest => 'Тіркелгіні жоюды сұрау';
@@ -735,6 +745,30 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get auProfileTitle => 'Профиль';
+
+  @override
+  String get profileDataTitle => 'Деректер';
+
+  @override
+  String get profileIinLabel => 'Сіздің ЖСН-іңіз';
+
+  @override
+  String get profilePhoneLabel => 'Сіздің телефон нөміріңіз';
+
+  @override
+  String get profileEmailLabel => 'Сіздің электрондық поштасыңыз';
+
+  @override
+  String get profileOptionsTitle => 'Опциялар';
+
+  @override
+  String get profileLanguageLabel => 'Тіл';
+
+  @override
+  String get currentLanguageName => 'Қазақ тілі';
+
+  @override
+  String get profileAppearanceLabel => 'Сыртқы түрі';
 
   @override
   String get auMyNotifications => 'Менің хабарландыруларым';
@@ -864,7 +898,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get conversionDesc => 'Валюта айырбастау';
 
   @override
-  String get bankQr => 'Bank QR';
+  String get bankQr => 'QR код';
 
   @override
   String get bankQrDesc => 'Ақша алу үшін QR жасаңыз';
@@ -1360,4 +1394,36 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get profilePictureFailed => 'Профиль фотосын жаңарту мүмкін болмады';
+
+  @override
+  String get exchangeRatesUpdated => 'Валюта курстары жаңаланды';
+
+  @override
+  String get signedOut => 'Сіз аккаунттан шығарылдыңыз';
+
+  @override
+  String get sessionTimedOut =>
+      '5 минут бейжарық қалудан кейін сессия аяқталды';
+
+  @override
+  String productCreated(String account) {
+    return '$account жасалды';
+  }
+
+  @override
+  String get passwordUpdated => 'Құпия сөз жаңартылды';
+
+  @override
+  String get pinCodeUpdated => 'PIN-код жаңартылды';
+
+  @override
+  String get deleteRequestSent => 'Аккаунтты жою өтінімі жіберілді';
+
+  @override
+  String get confirmationFailed => 'Дәлдендіру мүмкін болмады';
+
+  @override
+  String transferFailedError(String error) {
+    return 'Аударым орындалмады: $error';
+  }
 }

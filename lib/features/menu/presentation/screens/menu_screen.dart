@@ -104,8 +104,8 @@ class MenuScreen extends ConsumerWidget {
           return;
         case Routes.securitySettings:
           navigateTo(context, Routes.securitySettings);
-        case Routes.menuChatbot:
-          navigateTo(context, Routes.menuChatbot);
+        case Routes.homeChatbot:
+          navigateTo(context, Routes.homeChatbot);
         case Routes.investments:
           navigateTo(context, Routes.investments);
         case null:
@@ -133,10 +133,7 @@ class MenuScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           // MainShell supplies the 32/16 inset; only the floating top bar
           // needs extra clearance here.
-          padding: screenPadding.copyWith(
-            top: shellTopBarExtraTop,
-            bottom: kBottomNavigationBarHeight * 2,
-          ),
+          padding: screenPadding,
           child: Column(
             spacing: 24,
             children: [

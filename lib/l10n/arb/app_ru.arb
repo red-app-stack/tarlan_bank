@@ -177,6 +177,8 @@
   "create": "Создать",
   "createQrCode": "Создать QR код",
   "qrHint": "Если не указать сумму перевода, она может быть указана отправителем при сканировании вашего QR",
+  "gallery": "Галерея",
+  "flashlight": "Фонарик",
   "transferVerb": "Перевести",
   "errorSelectCard": "Пожалуйста, выберите карту",
   "errorEnterAmount": "Пожалуйста, введите сумму",
@@ -227,14 +229,15 @@
   "auSettingsTitle": "Настройки",
   "auSettingsThemeTitle": "Тема приложения",
   "auSettingsThemeSubtitle": "Выберите светлую, тёмную или системную тему",
-  "auThemeSystem": "Системная",
-  "auThemeLight": "Светлая",
-  "auThemeDark": "Тёмная",
+  "auThemeSystem": "Как в системе",
+  "auThemeLight": "Светлая тема",
+  "auThemeDark": "Тёмная тема",
   "auSettingsQuickToggleTitle": "Быстрое переключение темы",
   "auSettingsQuickToggleSubtitle": "Нажмите для переключения между светлой и тёмной темой",
-  "auCodeCreateTitle": "Придумайте код доступа",
-  "auCodeRepeatTitle": "Повторите код доступа",
-  "auCodeEnterTitle": "Введите код доступа",
+  "auCodeTitle": "Код доступа",
+  "auCodeCreateSubtitle": "Придумайте Ваш код доступа",
+  "auCodeRepeatSubtitle": "Повторите Ваш код доступа",
+  "auCodeEnterSubtitle": "Введите Ваш код доступа",
   "auCodeResetButton": "Сбросить код доступа",
   "auCodeForgotButton": "Забыли код доступа?",
   "auCodeLocked": "Слишком много попыток. Повторите через {time}",
@@ -264,15 +267,15 @@
   "auVerificationCodeLengthInvalid": "Код должен быть из 6 цифр",
   "auVerificationInvalidCode": "Неверный код",
   "auVerificationCheckFailed": "Не удалось проверить код. Попробуйте снова",
-  "auChangePassword": "Смена пароля",
+  "auChangePassword": "Сменить пароль",
   "auLinkedAccounts": "Связанные аккаунты",
-  "auChangeAccessCode": "Изменить код доступа",
+  "auChangeAccessCode": "Сменить код доступа",
   "auAuthorizationTitle": "Авторизация",
   "auBiometricLoginDesc": "Вход в приложение с биометрией",
-  "auScreenProtectionTitle": "Защита от записи экрана",
+  "auScreenProtectionTitle": "Защита от записи",
   "auScreenProtectionDesc": "Скриншоты и запись экрана",
   "auBiometricOperationsTitle": "Операции с биометрией",
-  "auBiometricOperationsDesc": "Подтверждение переводов",
+  "auBiometricOperationsDesc": "Подтверждение операций биометрией",
   "auDeleteAccountRequest": "Запросить удаление учётной записи",
   "auBiometricUnavailableDevice": "Биометрия недоступна на этом устройстве",
   "auBiometricAuthRequired": "Необходимо подтверждение биометрией",
@@ -281,6 +284,14 @@
   "auConfirmationRequired": "Необходимо подтверждение",
   "auDeleteConfirmHint": "Подтвердите удаление учётной записи.",
   "auProfileTitle": "Профиль",
+  "profileDataTitle": "Данные",
+  "profileIinLabel": "Ваш ИИН",
+  "profilePhoneLabel": "Ваш номер телефона",
+  "profileEmailLabel": "Ваша электронная почта",
+  "profileOptionsTitle": "Опции",
+  "profileLanguageLabel": "Язык",
+  "currentLanguageName": "Русский язык",
+  "profileAppearanceLabel": "Оформление",
   "auMyNotifications": "Мои уведомления",
   "auNotificationsTitle": "Уведомления",
   "auAppLanguage": "Язык приложения",
@@ -323,7 +334,7 @@
   "transferInternational": "Международные переводы",
   "transferInternationalDesc": "В любую точку мира",
   "conversionDesc": "Конвертация валют",
-  "bankQr": "Bank QR",
+  "bankQr": "QR код",
   "bankQrDesc": "Создайте QR для получения перевода",
   "saved": "Сохраненные",
   "cardDetails": "Детали карты",
@@ -477,5 +488,28 @@
   "profilePictureUpdated": "Фото профиля обновлено",
   "profilePictureRemove": "Удалить фото",
   "profilePictureRemoved": "Фото профиля удалено",
-  "profilePictureFailed": "Не удалось обновить фото профиля"
+  "profilePictureFailed": "Не удалось обновить фото профиля",
+  "exchangeRatesUpdated": "Курсы валют обновлены",
+  "signedOut": "Вы вышли из аккаунта",
+  "sessionTimedOut": "Сеанс завершён после 5 минут бездействия",
+  "productCreated": "{account} создан",
+  "@productCreated": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordUpdated": "Пароль обновлён",
+  "pinCodeUpdated": "PIN-код обновлён",
+  "deleteRequestSent": "Заявка на удаление аккаунта отправлена",
+  "confirmationFailed": "Ошибка подтверждения",
+  "transferFailedError": "Перевод не выполнен: {error}",
+  "@transferFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
