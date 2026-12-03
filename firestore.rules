@@ -238,6 +238,20 @@ service cloud.firestore {
       allow delete: if isFullUser() && resource.data.uid == request.auth.uid;
     }
 
+    // ---- invest_instruments/{ticker}: market data (price, prevClose, ----
+    // ---- history). Trusted writer only; guests are not full users. ----
+    match /invest_instruments/{ticker} {
+      allow read: if isFullUser();
+      allow write: if false;
+    }
+
+    // ---- invest_portfolios/{uid}: owner-read; cash + positions. ----
+    // Written by the trusted server only (client trading is not allowed).
+    match /invest_portfolios/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if false;
+    }
+
     // Default deny.
     match /{document=**} {
       allow read, write: if false;

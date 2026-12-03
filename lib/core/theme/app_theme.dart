@@ -447,6 +447,8 @@ class AppTheme {
           goldCardFg: colors.goldCardFg,
           redCardBg: colors.redCardBg,
           redCardFg: colors.redCardFg,
+          positive: const Color(0xFF00C588),
+          negative: const Color(0xFFFF6767),
         ),
       ],
       textTheme: _buildTextTheme(colors),

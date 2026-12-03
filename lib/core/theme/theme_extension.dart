@@ -39,6 +39,11 @@ class Extra extends ThemeExtension<Extra> {
   final Color? redCardBg;
   final Color? redCardFg;
 
+  /// Market-change colours: growth (#00C588) and decline (#FF6767). Used by
+  /// every investment chart, badge and delta; same in light and dark.
+  final Color? positive;
+  final Color? negative;
+
   Extra({
     required this.primaryText,
     required this.secondaryText,
@@ -68,6 +73,8 @@ class Extra extends ThemeExtension<Extra> {
     required this.goldCardFg,
     required this.redCardBg,
     required this.redCardFg,
+    required this.positive,
+    required this.negative,
   });
 
   @override
@@ -105,6 +112,8 @@ class Extra extends ThemeExtension<Extra> {
       goldCardFg: goldCardFg ?? goldCardFg,
       redCardBg: redCardBg ?? redCardBg,
       redCardFg: redCardFg ?? redCardFg,
+      positive: positive,
+      negative: negative,
     );
   }
 
@@ -152,6 +161,17 @@ class Extra extends ThemeExtension<Extra> {
       goldCardFg: Color.lerp(goldCardFg, other.goldCardFg, t),
       redCardBg: Color.lerp(redCardBg, other.redCardBg, t),
       redCardFg: Color.lerp(redCardFg, other.redCardFg, t),
+      positive: Color.lerp(positive, other.positive, t),
+      negative: Color.lerp(negative, other.negative, t),
     );
+  }
+}
+
+extension ExtraMarketColors on Extra {
+  /// Colour for a change: growth, decline, or [neutral] when it is zero.
+  Color marketColor(double change, {required Color neutral}) {
+    if (change > 0) return positive!;
+    if (change < 0) return negative!;
+    return neutral;
   }
 }

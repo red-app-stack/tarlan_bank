@@ -16,6 +16,7 @@ import 'package:tarlan_bank/features/accounts/presentation/widgets/open_account_
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
 import 'package:tarlan_bank/features/exchange/presentation/widgets/currency_rates_card.dart';
 import 'package:tarlan_bank/features/exchange/providers/exchange_providers.dart';
+import 'package:tarlan_bank/features/investments/presentation/widgets/investments_home_widget.dart';
 import 'package:tarlan_bank/l10n/app_localizations.dart';
 
 /// Home screen: reusable widget grid plus Firestore-backed exchange rates.
@@ -189,6 +190,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         items: _widgets(l),
                         availableItems: _available(l),
                         rows: 2,
+                      ),
+                      InvestmentsHomeWidget(
+                        onOpen: () => _open(Routes.investments),
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

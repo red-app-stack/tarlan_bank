@@ -2787,6 +2787,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfer failed: {error}'**
   String transferFailedError(String error);
+
+  /// No description provided for @investDemoBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo · sample data'**
+  String get investDemoBadge;
+
+  /// No description provided for @investTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get investTabOverview;
+
+  /// No description provided for @investTabMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get investTabMarket;
+
+  /// No description provided for @investTabPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio'**
+  String get investTabPortfolio;
+
+  /// No description provided for @investPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'1W'**
+  String get investPeriodWeek;
+
+  /// No description provided for @investPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1M'**
+  String get investPeriodMonth;
+
+  /// No description provided for @investPeriodQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'3M'**
+  String get investPeriodQuarter;
+
+  /// No description provided for @investToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get investToday;
+
+  /// No description provided for @investLabelWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'past week'**
+  String get investLabelWeek;
+
+  /// No description provided for @investLabelMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'past month'**
+  String get investLabelMonth;
+
+  /// No description provided for @investLabelQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'past 3 months'**
+  String get investLabelQuarter;
+
+  /// No description provided for @investPortfolioValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio value'**
+  String get investPortfolioValue;
+
+  /// No description provided for @investAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'all time'**
+  String get investAllTime;
+
+  /// No description provided for @investCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get investCash;
+
+  /// No description provided for @investMyAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'My assets'**
+  String get investMyAssets;
+
+  /// No description provided for @investAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocation'**
+  String get investAllocation;
+
+  /// No description provided for @investAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get investAll;
+
+  /// No description provided for @investTypeStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks'**
+  String get investTypeStock;
+
+  /// No description provided for @investTypeEtf.
+  ///
+  /// In en, this message translates to:
+  /// **'Funds'**
+  String get investTypeEtf;
+
+  /// No description provided for @investTypeBond.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonds'**
+  String get investTypeBond;
+
+  /// No description provided for @investGainers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top gainers'**
+  String get investGainers;
+
+  /// No description provided for @investLosers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top losers'**
+  String get investLosers;
+
+  /// No description provided for @investNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get investNoResults;
+
+  /// No description provided for @investPromoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks, funds, bonds. From 5,000 ₸'**
+  String get investPromoSubtitle;
+
+  /// No description provided for @investOpenAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Open account'**
+  String get investOpenAccount;
+
+  /// No description provided for @investNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no investment account yet. Browse the market and start small.'**
+  String get investNoAccount;
+
+  /// No description provided for @investHideBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get investHideBalance;
+
+  /// No description provided for @investShowBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get investShowBalance;
+
+  /// No description provided for @investExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand widget'**
+  String get investExpand;
+
+  /// No description provided for @investCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse widget'**
+  String get investCollapse;
+
+  /// No description provided for @investYourPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position'**
+  String get investYourPosition;
+
+  /// No description provided for @investQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get investQuantity;
+
+  /// No description provided for @investAvgPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Average price'**
+  String get investAvgPrice;
+
+  /// No description provided for @investResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get investResult;
+
+  /// No description provided for @investExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange'**
+  String get investExchange;
+
+  /// No description provided for @investType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get investType;
+
+  /// No description provided for @investShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get investShowAll;
+
+  /// No description provided for @investUnitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'pcs'**
+  String get investUnitShort;
+
+  /// No description provided for @investDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Investing involves risk. Past results do not guarantee future ones. Data is for demonstration.'**
+  String get investDisclaimer;
 }
 
 class _AppLocalizationsDelegate

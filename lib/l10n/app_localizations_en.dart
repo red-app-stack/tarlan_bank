@@ -1421,4 +1421,123 @@ class AppLocalizationsEn extends AppLocalizations {
   String transferFailedError(String error) {
     return 'Transfer failed: $error';
   }
+
+  @override
+  String get investDemoBadge => 'Demo · sample data';
+
+  @override
+  String get investTabOverview => 'Overview';
+
+  @override
+  String get investTabMarket => 'Market';
+
+  @override
+  String get investTabPortfolio => 'Portfolio';
+
+  @override
+  String get investPeriodWeek => '1W';
+
+  @override
+  String get investPeriodMonth => '1M';
+
+  @override
+  String get investPeriodQuarter => '3M';
+
+  @override
+  String get investToday => 'today';
+
+  @override
+  String get investLabelWeek => 'past week';
+
+  @override
+  String get investLabelMonth => 'past month';
+
+  @override
+  String get investLabelQuarter => 'past 3 months';
+
+  @override
+  String get investPortfolioValue => 'Portfolio value';
+
+  @override
+  String get investAllTime => 'all time';
+
+  @override
+  String get investCash => 'Cash';
+
+  @override
+  String get investMyAssets => 'My assets';
+
+  @override
+  String get investAllocation => 'Allocation';
+
+  @override
+  String get investAll => 'All';
+
+  @override
+  String get investTypeStock => 'Stocks';
+
+  @override
+  String get investTypeEtf => 'Funds';
+
+  @override
+  String get investTypeBond => 'Bonds';
+
+  @override
+  String get investGainers => 'Top gainers';
+
+  @override
+  String get investLosers => 'Top losers';
+
+  @override
+  String get investNoResults => 'Nothing found';
+
+  @override
+  String get investPromoSubtitle => 'Stocks, funds, bonds. From 5,000 ₸';
+
+  @override
+  String get investOpenAccount => 'Open account';
+
+  @override
+  String get investNoAccount =>
+      'You have no investment account yet. Browse the market and start small.';
+
+  @override
+  String get investHideBalance => 'Hide amounts';
+
+  @override
+  String get investShowBalance => 'Show amounts';
+
+  @override
+  String get investExpand => 'Expand widget';
+
+  @override
+  String get investCollapse => 'Collapse widget';
+
+  @override
+  String get investYourPosition => 'Your position';
+
+  @override
+  String get investQuantity => 'Quantity';
+
+  @override
+  String get investAvgPrice => 'Average price';
+
+  @override
+  String get investResult => 'Result';
+
+  @override
+  String get investExchange => 'Exchange';
+
+  @override
+  String get investType => 'Type';
+
+  @override
+  String get investShowAll => 'All';
+
+  @override
+  String get investUnitShort => 'pcs';
+
+  @override
+  String get investDisclaimer =>
+      'Investing involves risk. Past results do not guarantee future ones. Data is for demonstration.';
 }

@@ -1426,4 +1426,124 @@ class AppLocalizationsKk extends AppLocalizations {
   String transferFailedError(String error) {
     return 'Аударым орындалмады: $error';
   }
+
+  @override
+  String get investDemoBadge => 'Демо · шартты деректер';
+
+  @override
+  String get investTabOverview => 'Шолу';
+
+  @override
+  String get investTabMarket => 'Нарық';
+
+  @override
+  String get investTabPortfolio => 'Портфель';
+
+  @override
+  String get investPeriodWeek => '1А';
+
+  @override
+  String get investPeriodMonth => '1Ай';
+
+  @override
+  String get investPeriodQuarter => '3Ай';
+
+  @override
+  String get investToday => 'бүгін';
+
+  @override
+  String get investLabelWeek => 'апта ішінде';
+
+  @override
+  String get investLabelMonth => 'ай ішінде';
+
+  @override
+  String get investLabelQuarter => '3 ай ішінде';
+
+  @override
+  String get investPortfolioValue => 'Портфель құны';
+
+  @override
+  String get investAllTime => 'барлық уақытта';
+
+  @override
+  String get investCash => 'Бос қаражат';
+
+  @override
+  String get investMyAssets => 'Менің активтерім';
+
+  @override
+  String get investAllocation => 'Портфель құрылымы';
+
+  @override
+  String get investAll => 'Барлығы';
+
+  @override
+  String get investTypeStock => 'Акциялар';
+
+  @override
+  String get investTypeEtf => 'Қорлар';
+
+  @override
+  String get investTypeBond => 'Облигациялар';
+
+  @override
+  String get investGainers => 'Өсу көшбасшылары';
+
+  @override
+  String get investLosers => 'Құлдырау көшбасшылары';
+
+  @override
+  String get investNoResults => 'Ештеңе табылмады';
+
+  @override
+  String get investPromoSubtitle =>
+      'Акциялар, қорлар, облигациялар. 5 000 ₸-ден';
+
+  @override
+  String get investOpenAccount => 'Шот ашу';
+
+  @override
+  String get investNoAccount =>
+      'Сізде әзірге инвестициялық шот жоқ. Нарықты қарап, кішіден бастаңыз.';
+
+  @override
+  String get investHideBalance => 'Сомаларды жасыру';
+
+  @override
+  String get investShowBalance => 'Сомаларды көрсету';
+
+  @override
+  String get investExpand => 'Виджетті ұлғайту';
+
+  @override
+  String get investCollapse => 'Виджетті кішірейту';
+
+  @override
+  String get investYourPosition => 'Сіздің позицияңыз';
+
+  @override
+  String get investQuantity => 'Саны';
+
+  @override
+  String get investAvgPrice => 'Орташа баға';
+
+  @override
+  String get investResult => 'Нәтиже';
+
+  @override
+  String get investExchange => 'Биржа';
+
+  @override
+  String get investType => 'Түрі';
+
+  @override
+  String get investShowAll => 'Барлығы';
+
+  @override
+  String get investUnitShort => 'дана';
+
+  @override
+  String get investDisclaimer =>
+      'Инвестиция тәуекелмен байланысты. Өткен нәтиже болашақты кепілдемейді. Деректер демонстрациялық.';
 }

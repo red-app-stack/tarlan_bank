@@ -263,9 +263,24 @@ tarlan_bank/
     │   │       └── screens
     │   │           └── home_screen.dart
     │   ├── investments
-    │   │   └── presentation
-    │   │       └── screens
-    │   │           └── investments_screen.dart
+    │   │   ├── data
+    │   │   │   ├── firestore_investments_repository.dart
+    │   │   │   └── sample_investments.dart
+    │   │   ├── domain
+    │   │   │   ├── instrument.dart
+    │   │   │   └── portfolio.dart
+    │   │   ├── presentation
+    │   │   │   ├── screens
+    │   │   │   │   └── investments_screen.dart
+    │   │   │   └── widgets
+    │   │   │       ├── asset_sheet.dart
+    │   │   │       ├── change_badge.dart
+    │   │   │       ├── invest_format.dart
+    │   │   │       ├── invest_ui.dart
+    │   │   │       ├── investments_home_widget.dart
+    │   │   │       └── price_chart.dart
+    │   │   └── providers
+    │   │       └── investments_providers.dart
     │   ├── menu
     │   │   └── presentation
     │   │       └── screens

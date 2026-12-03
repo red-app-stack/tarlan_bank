@@ -1422,4 +1422,123 @@ class AppLocalizationsRu extends AppLocalizations {
   String transferFailedError(String error) {
     return 'Перевод не выполнен: $error';
   }
+
+  @override
+  String get investDemoBadge => 'Демо · данные условные';
+
+  @override
+  String get investTabOverview => 'Обзор';
+
+  @override
+  String get investTabMarket => 'Рынок';
+
+  @override
+  String get investTabPortfolio => 'Портфель';
+
+  @override
+  String get investPeriodWeek => '1Н';
+
+  @override
+  String get investPeriodMonth => '1М';
+
+  @override
+  String get investPeriodQuarter => '3М';
+
+  @override
+  String get investToday => 'сегодня';
+
+  @override
+  String get investLabelWeek => 'за неделю';
+
+  @override
+  String get investLabelMonth => 'за месяц';
+
+  @override
+  String get investLabelQuarter => 'за 3 месяца';
+
+  @override
+  String get investPortfolioValue => 'Стоимость портфеля';
+
+  @override
+  String get investAllTime => 'за всё время';
+
+  @override
+  String get investCash => 'Свободные средства';
+
+  @override
+  String get investMyAssets => 'Мои активы';
+
+  @override
+  String get investAllocation => 'Структура портфеля';
+
+  @override
+  String get investAll => 'Все';
+
+  @override
+  String get investTypeStock => 'Акции';
+
+  @override
+  String get investTypeEtf => 'Фонды';
+
+  @override
+  String get investTypeBond => 'Облигации';
+
+  @override
+  String get investGainers => 'Лидеры роста';
+
+  @override
+  String get investLosers => 'Лидеры падения';
+
+  @override
+  String get investNoResults => 'Ничего не нашли';
+
+  @override
+  String get investPromoSubtitle => 'Акции, фонды, облигации. От 5 000 ₸';
+
+  @override
+  String get investOpenAccount => 'Открыть счёт';
+
+  @override
+  String get investNoAccount =>
+      'У вас пока нет инвестиционного счёта. Посмотрите рынок и начните с малого.';
+
+  @override
+  String get investHideBalance => 'Скрыть суммы';
+
+  @override
+  String get investShowBalance => 'Показать суммы';
+
+  @override
+  String get investExpand => 'Развернуть виджет';
+
+  @override
+  String get investCollapse => 'Свернуть виджет';
+
+  @override
+  String get investYourPosition => 'Ваша позиция';
+
+  @override
+  String get investQuantity => 'Количество';
+
+  @override
+  String get investAvgPrice => 'Средняя цена';
+
+  @override
+  String get investResult => 'Результат';
+
+  @override
+  String get investExchange => 'Биржа';
+
+  @override
+  String get investType => 'Тип';
+
+  @override
+  String get investShowAll => 'Все';
+
+  @override
+  String get investUnitShort => 'шт.';
+
+  @override
+  String get investDisclaimer =>
+      'Инвестиции связаны с риском. Прошлые результаты не гарантируют будущих. Данные демонстрационные.';
 }

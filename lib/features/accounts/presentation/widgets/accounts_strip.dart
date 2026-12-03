@@ -34,7 +34,7 @@ class AccountsStrip extends ConsumerWidget {
             ?.where((a) => a.status == AccountStatus.active)
             .toList() ??
         const <Account>[];
-    final accounts = [...active, ...active, ...active];
+    final accounts = [...active];
 
     final cards = cardsAsync.value ?? const [];
     final loading = accountsAsync.isLoading || cardsAsync.isLoading;
