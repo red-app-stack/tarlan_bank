@@ -137,9 +137,8 @@ class BotRichTextState extends State<BotRichText> {
           TextSpan(
             text: match.group(3),
             style: base.copyWith(
-              fontFamily: 'monospace',
               backgroundColor: widget.cs.surfaceContainerHighest,
-              fontSize: (base.fontSize ?? 14) * 0.92,
+              fontSize: base.fontSize ?? 14,
             ),
           ),
         );
@@ -157,6 +156,7 @@ class BotRichTextState extends State<BotRichText> {
       _cachedBlocks = _parseBlocks(_lastText);
     }
     final base = (widget.tt.bodyMedium ?? const TextStyle()).copyWith(
+      fontSize: 14,
       color: widget.cs.onSurface,
       height: 1.45,
     );
@@ -217,10 +217,7 @@ class BotRichTextState extends State<BotRichText> {
           ),
           child: Text(
             block.content,
-            style: base.copyWith(
-              fontFamily: 'monospace',
-              fontSize: (base.fontSize ?? 14) * 0.90,
-            ),
+            style: base.copyWith(fontSize: base.fontSize ?? 14),
           ),
         );
       case _BlockType.bullet:

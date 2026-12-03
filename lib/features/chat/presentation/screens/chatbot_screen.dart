@@ -294,7 +294,7 @@ class _ChatBotScreenState extends ConsumerState<ChatBotScreen>
       backgroundColor: Colors.transparent,
       extendBody: true,
       extendBodyBehindAppBar: true,
-      resizeToAvoidBottomInset: true,
+      resizeToAvoidBottomInset: false,
       appBar: _buildAppBar(l),
       body: SafeArea(
         top: false,

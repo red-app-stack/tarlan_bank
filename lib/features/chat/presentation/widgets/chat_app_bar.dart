@@ -70,7 +70,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                             onTap: onBack,
                             child: Center(
                               child: SvgPicture.asset(
-                                AppIcons.back,
+                                AppIcons.aiAgent,
                                 width: 24,
                                 height: 24,
                                 colorFilter: ColorFilter.mode(

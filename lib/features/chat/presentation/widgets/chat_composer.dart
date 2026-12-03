@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/core/widgets/app_icons.dart';
 
-import 'package:tarlan_bank/features/chat/presentation/widgets/chat_icons.dart';
-
 // ---------------------------------------------------------------------------
 // Empty state — kitaphub's icon-first layout with bank/support wording.
 // ---------------------------------------------------------------------------
@@ -51,7 +49,7 @@ class ChatEmptyState extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: AppIcons.svg(AppIcons.chatBot, color: cs.primary),
+                  child: AppIcons.svg(AppIcons.aiAgent, color: cs.primary),
                 ),
               ),
               const SizedBox(height: 16),
