@@ -73,7 +73,8 @@ class _TransferHistoryScreenState extends ConsumerState<TransferHistoryScreen> {
 
   void _openDetails(BankTransaction tx) {
     ref.read(selectedTransactionProvider.notifier).select(tx);
-    context.go(Routes.transfersDetails);
+    // Push (not go) so Back returns to the history list that opened it.
+    context.push(Routes.transfersDetails);
   }
 
   @override

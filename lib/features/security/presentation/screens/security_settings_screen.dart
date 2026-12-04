@@ -363,6 +363,7 @@ class _LinkTile extends StatelessWidget {
       icon: link.icon,
       title: link.title,
       onTap: onTap,
+      trailing: Icon(Icons.chevron_right_rounded, size: 24),
     );
   }
 }

@@ -1,9 +1,14 @@
+import 'dart:math' as math show sin, pi, exp;
+
 import 'package:material_ui/material_ui.dart';
-import 'package:tarlan_bank/features/security/presentation/widgets/pin_shake.dart';
 import 'package:tarlan_bank/l10n/app_localizations.dart';
 
 /// Fixed-height slot: dots swap to the countdown without moving the keypad
 /// or the Forgot-code button.
+///
+double pinShakeOffset(double t) =>
+    math.sin(t * math.pi * 8) * math.exp(-5 * t) * (1 - t) * 14;
+
 class PinCodeIndicators extends StatelessWidget {
   final int length;
   final String entered;
@@ -43,19 +48,14 @@ class PinCodeIndicators extends StatelessWidget {
                     length,
                     (index) => Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8),
-                      width: 16,
-                      height: 16,
+                      width: 8,
+                      height: 8,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: index < entered.length
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.outlineVariant,
-                          width: 1.5,
-                        ),
+
                         color: index < entered.length
-                            ? theme.colorScheme.primary
-                            : Colors.transparent,
+                            ? theme.colorScheme.onSurface
+                            : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -90,7 +90,7 @@ class _LockoutTimer extends StatelessWidget {
       l.auCodeLocked(time),
       textAlign: TextAlign.center,
       style: theme.textTheme.titleMedium?.copyWith(
-        color: theme.colorScheme.primary,
+        color: theme.colorScheme.onPrimaryContainer,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );

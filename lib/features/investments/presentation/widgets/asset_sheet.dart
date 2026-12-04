@@ -1,14 +1,11 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:tarlan_bank/features/investments/domain/instrument.dart';
-import 'package:tarlan_bank/features/investments/providers/investments_providers.dart';
 import 'package:tarlan_bank/features/investments/presentation/widgets/change_badge.dart';
 import 'package:tarlan_bank/features/investments/presentation/widgets/invest_format.dart';
 import 'package:tarlan_bank/features/investments/presentation/widgets/invest_ui.dart';
 import 'package:tarlan_bank/features/investments/presentation/widgets/price_chart.dart';
+import 'package:tarlan_bank/features/investments/providers/investments_providers.dart';
 import 'package:tarlan_bank/l10n/app_localizations.dart';
 
 Future<void> showAssetSheet(BuildContext context, String ticker) =>

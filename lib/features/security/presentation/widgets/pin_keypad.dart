@@ -97,7 +97,6 @@ class PinKeypad extends StatelessWidget {
     return GlassIconButton(
       iconPath: asset,
       iconSize: size * 0.6,
-      iconColor: theme.colorScheme.primary, // dims itself when onTap is null
       size: size,
       showBackground: false,
       onTap: onTap,

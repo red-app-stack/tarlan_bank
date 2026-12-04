@@ -4,12 +4,18 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/app/router/glass_page_transition.dart';
 import 'package:tarlan_bank/app/shell/app_shell.dart';
+import 'package:tarlan_bank/app/shell/loading_screen.dart';
 import 'package:tarlan_bank/app/shell/main_shell.dart';
 import 'package:tarlan_bank/core/router/app_navigation.dart'
     show navigateToGlobal, rootNavigatorKey;
 import 'package:tarlan_bank/core/router/auth_intent.dart';
 import 'package:tarlan_bank/core/router/routes.dart'
-    show Routes, isShellOverlayPush, shellOverlayRoutes;
+    show
+        Routes,
+        branchCodeEnteringFor,
+        isBranchCodeEnteringPath,
+        isShellOverlayPush,
+        shellOverlayRoutes;
 import 'package:tarlan_bank/core/router/shell_index_provider.dart';
 import 'package:tarlan_bank/core/widgets/placeholder_screen.dart';
 import 'package:tarlan_bank/features/accounts/presentation/screens/card_details_screen.dart';
@@ -106,11 +112,37 @@ GoRoute _menuPlaceholder(
   path: path,
   pageBuilder: (context, state) {
     final l = AppLocalizations.of(context);
-    return _nestedPage(
+    return glassPage(
       key: state.pageKey,
       child: PlaceholderScreen(
         title: title(l),
         message: l.featurePlaceholderBody,
+      ),
+    );
+  },
+);
+
+Future<void> showPinGate(
+  BuildContext context, {
+  required String targetLocation,
+  String? mode,
+}) async {
+  final pinUri = pinRouteFor(location: targetLocation, mode: mode);
+  await GoRouter.of(context).push(pinUri);
+}
+
+GoRoute _codeEnteringRoute({String path = '/codeEntering'}) => GoRoute(
+  path: path,
+  pageBuilder: (context, state) {
+    final mode = state.uri.queryParameters['mode'];
+    return glassPage(
+      key: state.pageKey,
+      child: CodeEnteringScreen(
+        createCode: mode == 'create',
+        resetCode: mode == 'reset',
+        targetRoute: resumablePinTarget(
+          state.uri.queryParameters['target'] ?? '',
+        ),
       ),
     );
   },
@@ -121,8 +153,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(authStateProvider, (_, _) => notifier.notify());
   ref.listen(pinGateProvider, (_, _) => notifier.notify());
   ref.listen(faceGateProvider, (_, _) => notifier.notify());
+  late final GoRouter router;
 
-  final router = GoRouter(
+  router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: Routes.home,
     refreshListenable: notifier,
@@ -133,6 +166,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
       final uri = state.uri.toString();
 
+      debugPrint(
+        '[RouterRedirect] start loc=$location uri=$uri auth=$authLevel gate=$gate',
+      );
+
       // The internal loading route hands off once the storage check ends.
       if (location == Routes.loading) {
         final exit = loadingExitFor(
@@ -140,14 +177,37 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           gate: gate,
           target: state.uri.queryParameters['target'],
         );
-        if (exit != null) return exit;
+        debugPrint('[RouterRedirect] loading check -> exit=$exit');
+        if (exit != null) {
+          debugPrint('[RouterRedirect] returning loading exit -> $exit');
+          return exit;
+        }
       }
 
       // Profile completion is a direct continuation of sign-in: let it open
       // before the device PIN and liveness gates. Those still run after the
       // form is saved (see destinationAfterAuth).
       if (authLevel == AccessLevel.full && isPostAuthStep(location)) {
+        debugPrint('[RouterRedirect] post-auth step ($location) -> null');
         return null;
+      }
+
+      // Checks still running for a full user: stay on the loading screen.
+      // go_router refreshes by re-evaluating the last go() location (often a
+      // stale /home), not the loading page on top, so without this rule that
+      // evaluation would replace loading with the target and skip the code
+      // decision. The screen itself navigates once the checks end. After the
+      // screen has timed out the rule is off until the checks finish, so the
+      // user is not bounced straight back.
+      final timeout = ref.read(loadingTimeoutProvider);
+      if (!accessChecksPending(authLevel, gate)) {
+        timeout.expired = false;
+      } else if (!timeout.expired &&
+          authLevel == AccessLevel.full &&
+          !publicRoutes.contains(location)) {
+        final hold = loadingRouteFor(uri);
+        debugPrint('[RouterRedirect] checks pending ($location) -> $hold');
+        return hold;
       }
 
       // PIN comes FIRST: create it on a new device or confirm it on a new
@@ -157,21 +217,99 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final face = ref.read(faceGateProvider);
       final faceChallenge = faceRequired(authLevel, face.status) && !challenge;
 
+      debugPrint(
+        '[RouterRedirect] gates challenge=$challenge faceStatus=${face.status} '
+        'scanAfterPin=${face.scanAfterPin} faceChallenge=$faceChallenge',
+      );
+
       if (location == Routes.faceVerify && !faceChallenge) {
-        return resumableFaceTarget(state.uri.queryParameters['target']) ??
+        final target =
+            resumableFaceTarget(state.uri.queryParameters['target']) ??
             Routes.home;
+        debugPrint(
+          '[RouterRedirect] on faceVerify without faceChallenge -> $target',
+        );
+        return target;
       }
+
       if (faceChallenge &&
           !faceExempt(location, scanAfterPin: face.scanAfterPin)) {
-        return faceRouteFor(uri);
+        final faceDest = faceRouteFor(uri);
+        debugPrint(
+          '[RouterRedirect] faceChallenge active from $location -> $faceDest',
+        );
+        return faceDest;
+      }
+
+      final isCodeEntering =
+          location == Routes.codeEntering || isBranchCodeEnteringPath(location);
+
+      if (isCodeEntering &&
+          authLevel == AccessLevel.full &&
+          !pinRequired(authLevel, gate)) {
+        debugPrint(
+          '[RouterRedirect] blocked already-authorized codeEntering ($location) -> ${Routes.home}',
+        );
+        return Routes.home;
       }
 
       // PIN is a feature gate, not an app gate: without it the user keeps
       // guest routes; protected money features challenge for PIN/setup.
+      if (isPinRoutePath(location) && challenge) {
+        debugPrint(
+          '[RouterRedirect] pinRoutePath ($location) with challenge -> null',
+        );
+        return null;
+      }
+
+      final isPinChallengeLocation =
+          isPinRoutePath(location) || isBranchCodeEnteringPath(location);
+
+      // PIN is a feature gate, not an app gate: without it the user keeps
+      // guest routes; protected money features challenge for PIN/setup.
+      if (isPinChallengeLocation && challenge) {
+        debugPrint(
+          '[RouterRedirect] pinChallengeLocation ($location) with challenge -> null',
+        );
+        return null;
+      }
+
       final level = challenge ? AccessLevel.guest : authLevel;
-      final redirect = redirectFor(level: level, location: location);
+      final redirect = redirectFor(
+        level: level,
+        location: location,
+        target: uri,
+      );
+      debugPrint(
+        '[RouterRedirect] effectiveLevel=$level redirectFor=$redirect',
+      );
+
       if (challenge && redirect == Routes.login) {
-        return pinChallengeFor(gate: gate, location: uri);
+        if (isPinChallengeLocation) {
+          debugPrint(
+            '[RouterRedirect] challenge+login on pinChallengeLocation -> null',
+          );
+          return null;
+        }
+        final rawChallenge = pinChallengeFor(gate: gate, location: uri);
+        final challengeUri = Uri.parse(rawChallenge);
+        if (challengeUri.path == Routes.codeEntering) {
+          final currentBranch = ref
+              .read(shellBranchHandleProvider)
+              .shell
+              ?.currentIndex;
+          final branchPath = branchCodeEnteringFor(
+            location,
+            currentBranchIndex: currentBranch,
+          );
+          final updated = challengeUri.replace(path: branchPath).toString();
+          debugPrint(
+            '[RouterRedirect] branch pin challenge -> $updated (branch=$currentBranch)',
+          );
+          return updated;
+        }
+        debugPrint('[RouterRedirect] pin challenge -> $rawChallenge');
+        return rawChallenge;
       }
 
       // Cold/deep link to an overlay: land on the shell first, then let
@@ -180,20 +318,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           shellOverlayRoutes.contains(location) &&
           !isShellOverlayPush(state.extra)) {
         ref.read(pendingOverlayRouteProvider.notifier).request(location);
+        debugPrint(
+          '[RouterRedirect] queued overlay $location -> ${Routes.home}',
+        );
         return Routes.home;
       }
+
       if (redirect == Routes.login &&
           shouldRememberAuthIntent(level, location)) {
         ref
             .read(pendingAuthIntentProvider.notifier)
             .request(AuthIntent(target: location, origin: Routes.home));
+        debugPrint('[RouterRedirect] saved authIntent for $location');
       }
+
+      debugPrint('[RouterRedirect] end -> $redirect');
       return redirect;
     },
     routes: [
       // Legacy alias: email-verification deep links still navigate to /main,
       // and the PIN challenge keeps it as the resume target. Without this
       // redirect the post-PIN context.go('/main') hits the errorBuilder.
+      GoRoute(path: '/', redirect: (_, _) => Routes.home),
       GoRoute(path: Routes.main, redirect: (_, _) => Routes.home),
       // Legacy chat path now lives inside the shell's menu branch.
       GoRoute(path: Routes.chatbot, redirect: (_, _) => Routes.homeChatbot),
@@ -206,11 +352,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: Routes.loading,
-            pageBuilder: (_, state) => glassPage(
+            // No enter transition: the blurred, toned-down scrim must not fade
+            // in (see loadingPage).
+            pageBuilder: (_, state) => loadingPage(
               key: state.pageKey,
-              child: const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              ),
+              child: LoadingScreen(target: state.uri.queryParameters['target']),
             ),
           ),
           GoRoute(
@@ -246,18 +392,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.codeEntering,
-            pageBuilder: (_, state) => glassPage(
-              key: state.pageKey,
-              child: CodeEnteringScreen(
-                createCode: state.uri.queryParameters['mode'] == 'create',
-                resetCode: state.uri.queryParameters['mode'] == 'reset',
-                targetRoute: state.uri.queryParameters['target'],
-              ),
-            ),
+            pageBuilder: (context, state) {
+              final mode = state.uri.queryParameters['mode'];
+              return glassPage(
+                key: state.pageKey,
+                child: CodeEnteringScreen(
+                  createCode: mode == 'create',
+                  resetCode: mode == 'reset',
+                  targetRoute: resumablePinTarget(
+                    state.uri.queryParameters['target'] ?? '',
+                  ),
+                ),
+              );
+            },
           ),
           GoRoute(
             path: Routes.faceVerify,
-            pageBuilder: (_, state) => _fadePage(
+            pageBuilder: (_, state) => glassPage(
               key: state.pageKey,
               child: FaceVerificationScreen(
                 targetRoute: state.uri.queryParameters['target'],
@@ -266,7 +417,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.biometricSetup,
-            pageBuilder: (_, state) => _fadePage(
+            pageBuilder: (_, state) => glassPage(
               key: state.pageKey,
               child: BiometricSetupScreen(
                 targetRoute: state.uri.queryParameters['target'],
@@ -297,6 +448,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       // Widget-grid destinations stay inside the shell so the
                       // bottom nav survives; the shell top bar is hidden for these
                       // paths and each page brings its own glass title bar.
+                      _codeEnteringRoute(path: 'codeEntering'),
                       GoRoute(
                         path: 'transfers',
                         pageBuilder: (_, state) => glassPage(
@@ -333,6 +485,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: Routes.menu,
                     builder: (_, _) => const MenuScreen(),
                     routes: [
+                      _codeEnteringRoute(path: 'codeEntering'),
                       GoRoute(
                         path: 'security',
                         pageBuilder: (_, state) => glassPage(
@@ -342,14 +495,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       ),
                       GoRoute(
                         path: 'investments',
-                        pageBuilder: (_, state) => _nestedPage(
+                        pageBuilder: (_, state) => glassPage(
                           key: state.pageKey,
                           child: InvestmentsScreen(),
                         ),
                       ),
                       GoRoute(
                         path: 'changePassword',
-                        pageBuilder: (context, state) => _nestedPage(
+                        pageBuilder: (context, state) => glassPage(
                           key: state.pageKey,
                           child: PlaceholderScreen(
                             title: AppLocalizations.of(context)
@@ -370,7 +523,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       ),
                       GoRoute(
                         path: 'linkedAccounts',
-                        pageBuilder: (context, state) => _nestedPage(
+                        pageBuilder: (context, state) => glassPage(
                           key: state.pageKey,
                           child: PlaceholderScreen(
                             title: AppLocalizations.of(context)
@@ -395,7 +548,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'history',
-                pageBuilder: (_, state) => _nestedPage(
+                pageBuilder: (_, state) => glassPage(
                   key: state.pageKey,
                   child: PaymentHistoryScreen(),
                 ),
@@ -412,40 +565,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'phone',
-                pageBuilder: (_, state) => _nestedPage(
-                  key: state.pageKey,
-                  child: PhoneTransferScreen(),
-                ),
+                pageBuilder: (_, state) =>
+                    glassPage(key: state.pageKey, child: PhoneTransferScreen()),
               ),
               GoRoute(
                 path: 'self',
-                pageBuilder: (_, state) => _nestedPage(
-                  key: state.pageKey,
-                  child: SelfTransferScreen(),
-                ),
+                pageBuilder: (_, state) =>
+                    glassPage(key: state.pageKey, child: SelfTransferScreen()),
               ),
               GoRoute(
                 path: 'card',
-                pageBuilder: (_, state) => _nestedPage(
-                  key: state.pageKey,
-                  child: CardTransferScreen(),
-                ),
+                pageBuilder: (_, state) =>
+                    glassPage(key: state.pageKey, child: CardTransferScreen()),
               ),
               GoRoute(
                 path: 'convert',
                 pageBuilder: (_, state) =>
-                    _nestedPage(key: state.pageKey, child: ConvertScreen()),
+                    glassPage(key: state.pageKey, child: ConvertScreen()),
               ),
               GoRoute(
                 path: 'history',
-                pageBuilder: (_, state) => _nestedPage(
+                pageBuilder: (_, state) => glassPage(
                   key: state.pageKey,
                   child: TransferHistoryScreen(),
                 ),
               ),
               GoRoute(
                 path: 'details',
-                pageBuilder: (_, state) => _nestedPage(
+                pageBuilder: (_, state) => glassPage(
                   key: state.pageKey,
                   child: TransactionDetailsScreen(),
                 ),
@@ -457,7 +604,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           // them, not a stale parent screen.
           GoRoute(
             path: Routes.createAccount,
-            pageBuilder: (_, state) => _nestedPage(
+            pageBuilder: (_, state) => glassPage(
               key: state.pageKey,
               child: CreateAccountScreen(
                 accountType: state.uri.queryParameters['type'] ?? 'card',
@@ -467,14 +614,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: Routes.cardDetails,
             pageBuilder: (_, state) =>
-                _nestedPage(key: state.pageKey, child: CardDetailsScreen()),
+                glassPage(key: state.pageKey, child: CardDetailsScreen()),
           ),
         ],
       ),
     ],
-    errorBuilder: (context, state) => Scaffold(
-      body: Center(child: Text(AppLocalizations.of(context).errorGeneric)),
-    ),
+    // errorBuilder: (context, state) => Scaffold(
+    //   body: Center(child: Text(AppLocalizations.of(context).errorGeneric)),
+    // ),
   );
 
   // Notification taps (foreground/background/terminated) share one seam. The

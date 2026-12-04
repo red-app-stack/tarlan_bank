@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/core/router/app_navigation.dart';
 import 'package:tarlan_bank/core/router/routes.dart' show Routes;
@@ -172,50 +171,6 @@ class MenuScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (user == null)
-                ListItem.vertical(
-                  svgPath: AppIcons.exit,
-                  iconSize: 36,
-                  title: l.signIn,
-                  onTap: () => navigateTo(context, Routes.login),
-                )
-              else
-                Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: logout,
-                    borderRadius: BorderRadius.circular(30),
-                    splashFactory: InkRipple.splashFactory,
-                    splashColor: theme.colorScheme.primary.withValues(
-                      alpha: 0.08,
-                    ),
-                    highlightColor: theme.colorScheme.primary.withValues(
-                      alpha: 0.04,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Column(
-                        children: [
-                          SvgPicture.asset(
-                            AppIcons.exit,
-                            width: 36,
-                            height: 36,
-                            colorFilter: ColorFilter.mode(
-                              theme.colorScheme.error,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                          Text(
-                            l.logout,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: theme.colorScheme.error,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               const SizedBox(height: 16),
             ],
           ),

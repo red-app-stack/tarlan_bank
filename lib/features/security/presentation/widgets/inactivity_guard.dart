@@ -45,7 +45,7 @@ class _InactivityGuardState extends ConsumerState<InactivityGuard>
     });
     // Foreground only. Background/frozen gaps are handled by the resume
     // lifecycle callback, not by this timer.
-    _tick = Timer.periodic(const Duration(seconds: 15), (_) => _check());
+    _tick = Timer.periodic(const Duration(seconds: 5), (_) => _check());
   }
 
   @override

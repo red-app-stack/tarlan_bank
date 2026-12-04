@@ -28,8 +28,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  Future<void> _refresh() => ref.read(exchangeRatesProvider.notifier).refresh();
-
   void _open(String target) {
     final user = ref.read(currentUserProvider);
     if (user == null || user.isAnonymous) {
@@ -157,87 +155,80 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: SafeArea(
         bottom: false,
         top: false,
-        child: RefreshIndicator(
-          onRefresh: _refresh,
-          // One batch for the whole page: every lens below shares a single
-          // read of the backdrop. Members sit side by side and never overlap.
-          // The shell's chrome (top bar, bottom nav) is outside this batch on
-          // purpose: it refracts the page, glass cards included.
-          child: LiquidGlassBatch(
-            // Android's stretch overscroll renders the scrollable into its own
-            // texture, which turns a lens inside it black at the scroll edges.
-            // RefreshIndicator reads scroll notifications, not this indicator.
-            child: ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context)
-                  .copyWith(overscroll: false),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Padding(
-                  padding: screenPadding.copyWith(
-                    top: shellTopBarExtraTop,
-                    bottom: kBottomNavigationBarHeight * 2,
-                  ),
-                  child: Column(
-                    spacing: 24,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const DebitBalance(),
-                      AccountsStrip(onOpenNew: () => startOpenAccount),
-                      GlassWidgetGrid(
-                        title: l.widgetsTitle,
-                        editLabel: l.widgetsEdit,
-                        addLabel: l.widgetsAdd,
-                        items: _widgets(l),
-                        availableItems: _available(l),
-                        rows: 2,
-                      ),
-                      InvestmentsHomeWidget(
-                        onOpen: () => _open(Routes.investments),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 10,
-                        children: [
-                          SectionHeader(title: l.exchangeRates),
-                          SizedBox(
-                            width: double.infinity,
-                            child: LiquidGlassLens(
-                              style: themedGlassStyle(
-                                theme,
-                                shape: const LiquidGlassShape.squircle(
-                                  cornerRadius: 28,
-                                ),
-                                blur: scrollGlassBlur,
+        child: LiquidGlassBatch(
+          // Android's stretch overscroll renders the scrollable into its own
+          // texture, which turns a lens inside it black at the scroll edges.
+          // RefreshIndicator reads scroll notifications, not this indicator.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(overscroll: false),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Padding(
+                padding: screenPadding.copyWith(
+                  top: shellTopBarExtraTop,
+                  bottom: kBottomNavigationBarHeight * 2,
+                ),
+                child: Column(
+                  spacing: 24,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const DebitBalance(),
+                    AccountsStrip(onOpenNew: () => startOpenAccount),
+                    GlassWidgetGrid(
+                      title: l.widgetsTitle,
+                      editLabel: l.widgetsEdit,
+                      addLabel: l.widgetsAdd,
+                      items: _widgets(l),
+                      availableItems: _available(l),
+                      rows: 2,
+                    ),
+                    InvestmentsHomeWidget(
+                      onOpen: () => _open(Routes.investments),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 10,
+                      children: [
+                        SectionHeader(title: l.exchangeRates),
+                        SizedBox(
+                          width: double.infinity,
+                          child: LiquidGlassLens(
+                            style: themedGlassStyle(
+                              theme,
+                              shape: const LiquidGlassShape.squircle(
+                                cornerRadius: 28,
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: AnimatedSize(
-                                  duration: const Duration(milliseconds: 560),
-                                  curve: Curves.easeOutBack,
-                                  alignment: Alignment.topCenter,
-                                  child: ratesAsync.when(
-                                    data: (snapshot) => CurrencyRatesCard(
-                                      exchangeRates: snapshot.nested,
-                                      isLoading: snapshot.isRefreshing,
-                                    ),
-                                    loading: () => const CurrencyRatesCard(
-                                      exchangeRates: {},
-                                      isLoading: true,
-                                    ),
-                                    error: (_, _) => const CurrencyRatesCard(
-                                      exchangeRates: {},
-                                      isLoading: true,
-                                    ),
+                              blur: scrollGlassBlur,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: AnimatedSize(
+                                duration: const Duration(milliseconds: 560),
+                                curve: Curves.easeOutBack,
+                                alignment: Alignment.topCenter,
+                                child: ratesAsync.when(
+                                  data: (snapshot) => CurrencyRatesCard(
+                                    exchangeRates: snapshot.nested,
+                                    isLoading: snapshot.isRefreshing,
+                                  ),
+                                  loading: () => const CurrencyRatesCard(
+                                    exchangeRates: {},
+                                    isLoading: true,
+                                  ),
+                                  error: (_, _) => const CurrencyRatesCard(
+                                    exchangeRates: {},
+                                    isLoading: true,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      _snackbarDemo(l),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                    _snackbarDemo(l),
+                  ],
                 ),
               ),
             ),

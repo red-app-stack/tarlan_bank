@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/core/theme/glass_settings.dart';
 import 'package:tarlan_bank/core/theme/theme_extension.dart';
 import 'package:tarlan_bank/core/widgets/app_icons.dart';
-import 'package:tarlan_bank/core/widgets/glass_page_app_bar.dart';
 import 'package:tarlan_bank/core/widgets/screen_padding.dart';
 import 'package:tarlan_bank/features/investments/domain/instrument.dart';
 import 'package:tarlan_bank/features/investments/domain/portfolio.dart';

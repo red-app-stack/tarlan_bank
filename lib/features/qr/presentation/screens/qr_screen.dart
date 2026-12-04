@@ -119,8 +119,9 @@ class _QRScreenState extends ConsumerState<QRScreen>
 
   bool _isQrBranchVisible() {
     final path = _location;
-    if (path == null) return true; // before the first route callback
-    return path == Routes.qr || path.startsWith('${Routes.qr}/');
+    if (path == null) return false;
+    return ModalRoute.of(context)?.isCurrent == true &&
+        (path == Routes.qr || path.startsWith('${Routes.qr}/'));
   }
 
   void _syncCamera() {

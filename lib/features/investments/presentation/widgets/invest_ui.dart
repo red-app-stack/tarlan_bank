@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 
 import 'package:liquid_glass_easy/liquid_glass_easy.dart'
     show LiquidGlassLens, LiquidGlassShape;

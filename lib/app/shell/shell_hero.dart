@@ -10,6 +10,7 @@
 // elements through a registry, so it works across that boundary and between
 // any two pages. Use it exactly like Hero: wrap, give both ends the same tag.
 
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:material_ui/material_ui.dart';
 
 /// Tags shared by the shell top bar, the profile screen and any screen that
@@ -115,11 +116,28 @@ class _ShellHeroState extends State<ShellHero> {
       case AnimationStatus.forward:
         if (_entry == null) _queueStart();
       case AnimationStatus.reverse:
-        // Popping: the page is already laid out, fly back right away.
-        if (_entry == null && mounted) _beginFlight();
+        // Popping: the page is already laid out, fly back right away. The
+        // status can flip while the Navigator is rebuilding its pages (e.g. a
+        // page replaced by go/pushReplacement), where hiding an end and
+        // inserting the overlay entry would mark widgets dirty mid-build.
+        _whenSafe(() {
+          if (_entry == null && mounted) _beginFlight();
+        });
       case AnimationStatus.completed:
       case AnimationStatus.dismissed:
         _endFlight(immediate: true);
+    }
+  }
+
+  /// Runs [fn] now, or right after the frame when the framework is in the
+  /// middle of building/laying out (mutating notifiers or the overlay then
+  /// throws "setState() called during build").
+  void _whenSafe(VoidCallback fn) {
+    if (WidgetsBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => fn());
+    } else {
+      fn();
     }
   }
 
@@ -254,7 +272,7 @@ class _ShellHeroState extends State<ShellHero> {
     }
 
     if (immediate) {
-      swap();
+      _whenSafe(swap);
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => swap());
     }

@@ -38,25 +38,21 @@ class _MainShellState extends ConsumerState<MainShell> {
     _router = GoRouter.of(context);
     _branchHandle = ref.read(shellBranchHandleProvider)
       ..shell = widget.navigationShell;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncShellIndex());
     _router.routerDelegate.addListener(_onRouteChanged);
-    ref.listenManual<int>(shellIndexProvider, (_, next) {
+    ref.listenManual<int>(shellIndexProvider, (prev, next) {
+      if (prev == next) return;
       if (next != widget.navigationShell.currentIndex) {
         widget.navigationShell.goBranch(next);
       }
     });
-    // Honour a target tab requested from auth/create-account flows.
-    final tab = ref.read(pendingShellTabProvider);
-    if (tab != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final index = _tabPaths.indexOf(tab);
-        if (index >= 0) {
-          widget.navigationShell.goBranch(index, initialLocation: true);
-          ref.read(shellIndexProvider.notifier).setIndex(index);
-        }
-        ref.read(pendingShellTabProvider.notifier).clear();
-      });
-    }
+    // Also react to requests made while the shell is already mounted (PIN
+    // entered inside a branch): initState alone would leave them stale.
+    ref.listenManual<String?>(
+      pendingShellTabProvider,
+      (_, next) => _consumePendingTab(next),
+    );
+    _consumePendingTab(ref.read(pendingShellTabProvider));
     final overlay = ref.read(pendingOverlayRouteProvider);
     if (overlay != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -92,10 +88,37 @@ class _MainShellState extends ConsumerState<MainShell> {
     });
   }
 
+  void _consumePendingTab(String? tab) {
+    if (tab == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final index = _tabPaths.indexOf(tab);
+      if (index >= 0) {
+        final alreadyInBranch = widget.navigationShell.currentIndex == index;
+        final currentPath = GoRouterState.of(context).uri.path;
+        final alreadyOnRequestedTab =
+            currentPath == tab || currentPath.startsWith('$tab/');
+        final resetToInitial = alreadyInBranch && alreadyOnRequestedTab;
+        widget.navigationShell.goBranch(index, initialLocation: resetToInitial);
+        ref.read(shellIndexProvider.notifier).setIndex(index);
+      }
+      ref.read(pendingShellTabProvider.notifier).clear();
+    });
+  }
+
   @override
   void didUpdateWidget(MainShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     _branchHandle.shell = widget.navigationShell;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncShellIndex());
+  }
+
+  void _syncShellIndex() {
+    if (!mounted) return;
+    final selected = widget.navigationShell.currentIndex;
+    if (ref.read(shellIndexProvider) != selected) {
+      ref.read(shellIndexProvider.notifier).setIndex(selected);
+    }
   }
 
   @override
@@ -112,11 +135,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     _routeUpdateScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _routeUpdateScheduled = false;
-      if (!mounted) return;
-      final selected = widget.navigationShell.currentIndex;
-      if (ref.read(shellIndexProvider) != selected) {
-        ref.read(shellIndexProvider.notifier).setIndex(selected);
-      }
+      _syncShellIndex();
     });
   }
 

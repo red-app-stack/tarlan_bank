@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:go_router/go_router.dart' show GoRouter, ImperativeRouteMatch;
+import 'package:tarlan_bank/features/security/domain/pin_gate.dart';
 
 /// All route names live here; both routers and every screen import this file.
 class Routes {
@@ -26,7 +27,9 @@ class Routes {
   static const transfersDetails = '/transfers/details';
   static const menuSecurity = '/menu/security';
   static const menuInvestments = '/menu/investments';
+  static const homeInvestments = '/home/investments';
   static const menuProfile = '/menu/profile';
+  static const homeProfile = '/home/profile';
   static const homeChatbot = '/home/chatbot';
   static const menuChangePassword = '/menu/changePassword';
   static const menuLinkedAccounts = '/menu/linkedAccounts';
@@ -48,6 +51,8 @@ class Routes {
   /// Firebase re-confirmation for sensitive actions (e.g. account deletion).
   static const reauth = '/reauth';
   static const codeEntering = '/codeEntering';
+  static const homeCodeEntering = '/home/codeEntering';
+  static const menuCodeEntering = '/menu/codeEntering';
   static const biometricSetup = '/biometricSetup';
   static const faceVerify = '/faceVerify';
 
@@ -82,20 +87,63 @@ const String shellOverlayMarker = 'fromShell';
 bool isShellOverlayPush(Object? extra) =>
     extra is Map && extra[shellOverlayMarker] == true;
 
+const codeEnteringRoutes = {
+  Routes.codeEntering,
+  Routes.homeCodeEntering,
+  Routes.menuCodeEntering,
+};
+
 const branchRootLocations = {
   Routes.home,
   Routes.menu,
   Routes.profile,
   Routes.menuSecurity,
-  Routes.codeEntering,
+  ...codeEnteringRoutes,
 };
 
 /// Pushed over the current screen so Back returns to the opening surface
 /// instead of rebuilding a parent route that may be stale.
-const shellOverlayRoutes = {Routes.cardDetails, Routes.createAccount};
+///
+/// Detail routes reached from inside the shell (transfers/payments screens)
+/// must be listed here too: without them `navigateToGlobal` uses `go()`,
+/// which replaces the shell branch location and tears down its state, so
+/// Back cannot return to the screen that opened them.
+const shellOverlayRoutes = {
+  Routes.cardDetails,
+  Routes.createAccount,
+  Routes.transfersPhone,
+  Routes.transfersSelf,
+  Routes.transfersCard,
+  Routes.transfersConvert,
+  Routes.transfersHistory,
+  Routes.transfersDetails,
+  Routes.paymentsHistory,
+};
 
 /// What the root shell (single MeshBackground owner) draws around a route.
 /// The background is ALWAYS drawn; only the bars are per-route.
+
+bool isBranchCodeEnteringPath(String path) =>
+    path == Routes.codeEntering || codeEnteringRoutes.contains(path);
+
+/// Maps any target location to the shell branch that should host `/$tab/codeEntering`.
+String branchCodeEnteringFor(String targetLocation, {int? currentBranchIndex}) {
+  final path = Uri.tryParse(targetLocation)?.path ?? targetLocation;
+  // The shell's currentIndex is still the OLD tab while goBranch() is being
+  // redirected, so a tab-rooted target decides the branch itself. The index is
+  // only a fallback for overlay targets (e.g. /transfers/phone).
+  if (path == Routes.menu || path.startsWith('${Routes.menu}/')) {
+    return Routes.menuCodeEntering;
+  }
+  if (path == Routes.home || path.startsWith('${Routes.home}/')) {
+    return Routes.homeCodeEntering;
+  }
+  return switch (currentBranchIndex) {
+    2 => Routes.menuCodeEntering,
+    _ => Routes.homeCodeEntering,
+  };
+}
+
 @immutable
 class ShellChrome {
   const ShellChrome({this.topBar = false, this.bottomNav = true});
@@ -132,7 +180,7 @@ const authRoutes = {
 
 /// Non-auth routes that should hide the bottom nav (empty on purpose: add a
 /// route here to opt a single screen out). Matched by exact path.
-const bottomNavHiddenRoutes = <String>{Routes.codeEntering};
+const bottomNavHiddenRoutes = <String>{...codeEnteringRoutes};
 
 /// Routes that show the shell top bar.
 const topBarRoutes = branchRootLocations;
@@ -141,6 +189,9 @@ const topBarRoutes = branchRootLocations;
 ShellChrome shellChromeFor(String location) {
   final path = Uri.tryParse(location)?.path ?? location;
   if (authRoutes.contains(path)) return ShellChrome.none;
+  if (isPinRoutePath(path) || isBranchCodeEnteringPath(path)) {
+    return ShellChrome(bottomNav: false, topBar: true);
+  }
   final topBar = topBarRoutes.contains(path);
   final bottomNav = !bottomNavHiddenRoutes.contains(path);
   return ShellChrome(topBar: topBar, bottomNav: bottomNav);
@@ -154,6 +205,17 @@ String currentTopLocation(GoRouter router) {
     list = last.matches; // pushed (and possibly redirected) page
   }
   return list.uri.path;
+}
+
+/// How many pages deep the current configuration is (counts pushed pages).
+int pushedDepth(GoRouter router) {
+  var list = router.routerDelegate.currentConfiguration;
+  var n = 0;
+  while (list.isNotEmpty && list.last is ImperativeRouteMatch) {
+    n++;
+    list = (list.last as ImperativeRouteMatch).matches;
+  }
+  return n;
 }
 
 bool showShellTopBarFor(String location) => shellChromeFor(location).topBar;

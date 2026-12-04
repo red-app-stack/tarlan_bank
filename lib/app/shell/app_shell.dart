@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
@@ -13,15 +15,21 @@ import 'package:tarlan_bank/core/router/routes.dart'
         ShellChrome,
         shellChromeFor,
         shellOverlayMarker,
-        currentTopLocation;
+        currentTopLocation,
+        pushedDepth;
 import 'package:tarlan_bank/core/router/shell_index_provider.dart';
 import 'package:tarlan_bank/core/theme/glass_settings.dart';
 import 'package:tarlan_bank/core/utils/formatters.dart';
 import 'package:tarlan_bank/core/widgets/app_icons.dart';
+import 'package:tarlan_bank/core/widgets/app_snack_bar.dart';
+import 'package:tarlan_bank/core/widgets/glass_refresh_indicator.dart'
+    show GlassRefreshController, GlassRefreshIndicator;
 import 'package:tarlan_bank/core/widgets/liquid_motion.dart';
 import 'package:tarlan_bank/core/widgets/mesh_background.dart';
+import 'package:tarlan_bank/core/widgets/mesh_seed.dart';
 import 'package:tarlan_bank/core/widgets/screen_padding.dart';
 import 'package:tarlan_bank/features/auth/providers/auth_providers.dart';
+import 'package:tarlan_bank/features/exchange/providers/exchange_providers.dart';
 import 'package:tarlan_bank/l10n/app_localizations.dart';
 
 class _Tab {
@@ -72,6 +80,18 @@ const LiquidGlassShape _navBarShape =
 const LiquidGlassShape _navCapsuleShape =
     LiquidGlassShape.continuousRoundedRectangle(cornerRadius: 26);
 
+/// Where the mesh background sits per route: absolute positions for pages
+/// left of home, relative offsets for overlays opened from any tab.
+const _meshPlaces = MeshPlaces(
+  rules: {
+    // absolute: further LEFT than home (index 0)
+    '/profile': MeshPlaceRule(x: -1, depth: 1),
+    // relative: ONE RIGHT of whichever tab it was opened from
+    '/notifications': MeshPlaceRule(x: 1, relative: true, depth: 1),
+    Routes.codeEntering: MeshPlaceRule(x: 1, relative: true, depth: 4),
+  },
+);
+
 String lQr(AppLocalizations l) => l.bankQr;
 String lHome(AppLocalizations l) => l.home;
 String lServices(AppLocalizations l) => l.navServices;
@@ -95,8 +115,14 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   final _searchController = TextEditingController();
+
+  /// Manual handle on the shell's refresh indicator. Screens below reach it
+  /// through `GlassRefreshScope.maybeOf(context)` (the loading screen holds the
+  /// spinner with it), so there is no GlobalKey to thread through the router.
+  final _refreshController = GlassRefreshController();
   late final GoRouter _router;
   String _currentLocation = Routes.home;
+  int _pushed = 0;
   bool _routeUpdateScheduled = false;
 
   @override
@@ -104,7 +130,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.initState();
     _router = GoRouter.of(context);
     _currentLocation = currentTopLocation(_router);
+    _pushed = pushedDepth(_router);
     _router.routerDelegate.addListener(_onRouteChanged);
+    if (seed == 0) {
+      seed = math.Random().nextInt(1000);
+      seedSeen = false;
+    }
   }
 
   @override
@@ -131,8 +162,12 @@ class _AppShellState extends ConsumerState<AppShell> {
       _routeUpdateScheduled = false;
       if (!mounted) return;
       final latest = currentTopLocation(_router);
-      if (latest == _currentLocation) return;
-      setState(() => _currentLocation = latest);
+      final pushed = pushedDepth(_router);
+      if (latest == _currentLocation && pushed == _pushed) return;
+      setState(() {
+        _currentLocation = latest;
+        _pushed = pushed;
+      });
     });
   }
 
@@ -146,8 +181,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       context.push(Routes.login);
       return;
     }
-    // Tab branches are only mounted while MainShell is; elsewhere (e.g. a
-    // transfer detail screen) fall back to a plain go to the tab root.
     final branches = ref.read(shellBranchHandleProvider).shell;
     if (branches == null) {
       _router.go(tab.path);
@@ -158,6 +191,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
     ref.read(shellIndexProvider.notifier).setIndex(index);
   }
+
+  int seed = 0;
+  bool seedSeen = true;
 
   @override
   Widget build(BuildContext context) {
@@ -171,67 +207,126 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
     final selected = ref.watch(shellIndexProvider).clamp(0, _tabs.length - 1);
     final ShellChrome chrome = shellChromeFor(_currentLocation);
+    final seedState = ref.watch(meshSeedProvider);
 
+    if (!seedSeen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppSnackBar.info('Сид фона: $seed');
+        seedSeen = true;
+      });
+    }
     return MeshBackground(
-      // Constant seed: changing it on tab taps re-rasterises the backdrop and
-      // makes every glass surface look like it changes colour under a finger.
-      seed: 0,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        extendBody: true,
-        extendBodyBehindAppBar: true,
-        resizeToAvoidBottomInset: false,
-        appBar: chrome.topBar
-            ? ShellTopBar(
-                searchController: _searchController,
-                displayName: displayName,
-                photoUrl: profile?.photoUrl ?? '',
-                isLoggedIn: isFullUser,
-                onProfileTap: () => _pushOverlay(Routes.profile),
-                // The profile screen owns the notification settings section.
-                onNotificationsTap: () => _pushOverlay(Routes.profile),
-                onLogoutTap: () {
-                  ref.read(authRepositoryProvider).logout();
-                  ref.read(userRepositoryProvider).clearAll();
-                },
-                logoutLabel: l.logout,
-              )
-            : null,
-        // Pages keep their own Scaffolds; make those see-through so the single
-        // shell background shows on every route without per-screen changes.
-        body: Theme(
-          data: theme.copyWith(scaffoldBackgroundColor: Colors.transparent),
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: SizedBox.expand(child: widget.child),
-          ),
+      seed: seedState.seed,
+      pageKey: _currentLocation,
+      place: _meshPlaces.resolve(
+        location: _currentLocation,
+        tabIndex: selected,
+        pushed: _pushed,
+      ),
+      layout: MeshLayout.random(seedState.seed).withLoweredY(0.5),
+      parallaxStrength: 3, // 0 off, 1 default
+      layerStyles: const [
+        // far, mid, near
+        MeshLayerStyle(
+          parallax: .27,
+          maxShift: .15,
+          lag: .75,
+          sway: .15,
+          swayMax: .20,
+          depthZoom: .125,
         ),
-        bottomNavigationBar: chrome.bottomNav
-            ? SafeArea(
-                top: false,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: screenSideMargin / 2,
-                      ),
-                      child: SizedBox(
-                        width: MediaQuery.sizeOf(context).width,
-                        child: _buildGlassSelectionNav(
-                          this,
-                          theme,
-                          l,
-                          isFullUser,
-                          selected,
+        MeshLayerStyle(
+          parallax: .46,
+          maxShift: .32,
+          lag: .58,
+          zoom: .15,
+          sway: .21,
+          swayMax: .44,
+          depthZoom: .36,
+        ),
+        MeshLayerStyle(
+          parallax: .80,
+          maxShift: .62,
+          lag: .24,
+          zoom: .30,
+          sway: .40,
+          swayMax: .82,
+          depthZoom: .51,
+        ),
+      ],
+
+      child: GlassRefreshIndicator(
+        controller: _refreshController,
+        duration: 1,
+        notificationPredicate: (notification) =>
+            notification.depth >= 0 &&
+            chrome.topBar &&
+            notification.metrics.axis == Axis.vertical,
+        onRefresh: () async {
+          final newSeed = ref.read(meshSeedProvider.notifier).regenerate();
+          await ref.read(exchangeRatesProvider.notifier).refresh();
+          if (!mounted) return;
+          AppSnackBar.info('Сид фона: $newSeed');
+          debugPrint('Сид фона: $newSeed');
+        },
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          extendBody: true,
+          extendBodyBehindAppBar: true,
+          resizeToAvoidBottomInset: false,
+          appBar: chrome.topBar
+              ? ShellTopBar(
+                  searchController: _searchController,
+                  displayName: displayName,
+                  photoUrl: profile?.photoUrl ?? '',
+                  isLoggedIn: isFullUser,
+                  onProfileTap: () => _pushOverlay(Routes.profile),
+                  // The profile screen owns the notification settings section.
+                  onNotificationsTap: () => _pushOverlay(Routes.profile),
+                  onLogoutTap: () {
+                    ref.read(authRepositoryProvider).logout();
+                    ref.read(userRepositoryProvider).clearAll();
+                  },
+                  logoutLabel: l.logout,
+                )
+              : null,
+          // Pages keep their own Scaffolds; make those see-through so the single
+          // shell background shows on every route without per-screen changes.
+          body: Theme(
+            data: theme.copyWith(scaffoldBackgroundColor: Colors.transparent),
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: SizedBox.expand(child: widget.child),
+            ),
+          ),
+          bottomNavigationBar: chrome.bottomNav
+              ? SafeArea(
+                  top: false,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: screenSideMargin / 2,
+                        ),
+                        child: SizedBox(
+                          width: MediaQuery.sizeOf(context).width,
+                          child: _buildGlassSelectionNav(
+                            this,
+                            theme,
+                            l,
+                            isFullUser,
+                            selected,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              )
-            : null,
+                    ],
+                  ),
+                )
+              : null,
+        ),
       ),
     );
   }

@@ -8,7 +8,10 @@ import 'package:local_auth_darwin/local_auth_darwin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/app/providers/service_providers.dart';
 import 'package:tarlan_bank/app/shell/shell_hero.dart';
-import 'package:tarlan_bank/core/router/routes.dart' show Routes;
+import 'package:tarlan_bank/core/router/routes.dart'
+    show Routes, isShellOverlayPush, shellOverlayMarker, shellOverlayRoutes;
+import 'package:tarlan_bank/core/router/shell_index_provider.dart'
+    show pendingShellTabProvider, shellBranchHandleProvider, shellIndexProvider;
 import 'package:tarlan_bank/core/storage/user_settings.dart';
 import 'package:tarlan_bank/core/utils/formatters.dart';
 import 'package:tarlan_bank/core/widgets/app_snack_bar.dart';
@@ -64,6 +67,7 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
   bool _biometricsEnabled = false;
   PinLockoutStore? _lockoutStore;
   bool _lockoutReady = false;
+  bool _biometricPrompted = false;
 
   /// Keypad stays inert until the persisted streak has been restored.
   bool get _inputBlocked => !_lockoutReady || _lockout.isLocked;
@@ -105,7 +109,10 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _requestReset(_currentEmail());
       });
-    } else if (_biometricsEnabled && !isCreatingCode && !_lockout.isLocked) {
+    } else if (!_biometricPrompted &&
+        _biometricsEnabled &&
+        !isCreatingCode &&
+        !_lockout.isLocked) {
       Future.delayed(const Duration(milliseconds: 100), () {
         if (mounted) _authenticateWithBiometrics();
       });
@@ -161,7 +168,7 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
           remaining: _lockoutRemaining,
           shake: _shakeController,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
         PinKeypad(
           locked: _inputBlocked,
           showBiometric: !isCreatingCode && _biometricsEnabled,
@@ -369,11 +376,13 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
     return TextButton(
       // Low emphasis: muted label instead of the primary color.
       style: TextButton.styleFrom(
-        foregroundColor: theme.colorScheme.primary,
+        foregroundColor: theme.colorScheme.onSurface,
         disabledForegroundColor: theme.colorScheme.onSurface.withValues(
           alpha: 0.38,
         ),
-        textStyle: theme.textTheme.titleSmall,
+        textStyle: theme.textTheme.titleSmall?.copyWith(
+          decoration: TextDecoration.underline,
+        ),
       ),
       onPressed: isDisabled
           ? null
@@ -429,6 +438,9 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
   Future<void> _authenticateWithBiometrics() async {
     // Biometrics must not bypass an active lockout (including the cold-start
     // auto-prompt).
+    debugPrint(
+      'BIOMETRICS TRIGGERED WITH _biometricPrompted = $_biometricPrompted',
+    );
     if (_inputBlocked) return;
     final l = AppLocalizations.of(context);
     var authenticated = false;
@@ -438,6 +450,7 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
         if (!_biometricsEnabled) await _showBiometricDialog();
 
         if (_biometricsEnabled) {
+          _biometricPrompted = true;
           authenticated = await _auth.authenticate(
             localizedReason: l.auBiometricSignInReason,
             biometricOnly: true,
@@ -614,12 +627,73 @@ class CodeEnteringScreenState extends ConsumerState<CodeEnteringScreen>
     });
   }
 
-  void _handleMainNavigation() {
+  static const Set<String> _rootTabRoutes = {
+    Routes.home,
+    Routes.qr,
+    Routes.menu,
+  };
+
+  bool _isRootTabRoute(String path) => _rootTabRoutes.contains(path);
+
+  Future<void> _handleMainNavigation() async {
     if (!context.mounted) return;
+
     final target = widget.targetRoute == null
         ? null
         : resumablePinTarget(widget.targetRoute!);
-    context.pushReplacement(target ?? Routes.home);
+    final destination = target ?? Routes.home;
+    final targetPath = Uri.tryParse(destination)?.path ?? destination;
+
+    final router = GoRouter.of(context);
+    final currentPath = router.routerDelegate.currentConfiguration.uri.path;
+
+    if (currentPath == targetPath) return;
+
+    // 2. Branch/tab routes (/home, /qr, /menu and children): sync branch & go.
+    int? branchIndex;
+    if (targetPath == Routes.home || targetPath.startsWith('${Routes.home}/')) {
+      branchIndex = 0;
+    } else if (targetPath == Routes.qr ||
+        targetPath.startsWith('${Routes.qr}/')) {
+      branchIndex = 1;
+    } else if (targetPath == Routes.menu ||
+        targetPath.startsWith('${Routes.menu}/')) {
+      branchIndex = 2;
+    }
+
+    if (branchIndex != null) {
+      final isTabRoot =
+          targetPath == Routes.home ||
+          targetPath == Routes.qr ||
+          targetPath == Routes.menu;
+
+      ref.read(shellIndexProvider.notifier).setIndex(branchIndex);
+      ref
+          .read(shellBranchHandleProvider)
+          .shell
+          ?.goBranch(branchIndex, initialLocation: isTabRoot);
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        router.go(destination);
+      });
+      return;
+    }
+    if (router.canPop()) {
+      if (!_isRootTabRoute(currentPath)) {
+        router.pop();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          router.go(destination);
+        });
+      } else {
+        router.pushReplacement(destination);
+      }
+
+      return;
+    }
+    debugPrint('END?!');
+    router.go(destination);
   }
 
   @override

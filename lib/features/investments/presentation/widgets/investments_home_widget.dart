@@ -1,5 +1,3 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,6 +75,7 @@ class _Promo extends StatelessWidget {
                   l.investments,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 Text(
@@ -135,7 +134,7 @@ class _LiveState extends ConsumerState<_Live> {
     final period = large ? _period : InvestPeriod.week;
     final series = widget.snapshot.valueSeries(period);
     final seriesColor = changeColor(context, series.last - series.first);
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final muted = theme.colorScheme.onSurface;
 
     Widget iconButton(IconData icon, String tip, VoidCallback onTap) =>
         IconButton(
@@ -161,12 +160,11 @@ class _LiveState extends ConsumerState<_Live> {
                   style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                 ),
               ),
-              ChangeBadge(
-                pct: stats.dayPct,
-                semanticsSuffix: l.investToday,
-              ),
+              ChangeBadge(pct: stats.dayPct, semanticsSuffix: l.investToday),
               iconButton(
-                hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                hidden
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
                 hidden ? l.investShowBalance : l.investHideBalance,
                 () => ref.read(investBalanceHiddenProvider.notifier).toggle(),
               ),

@@ -1,12 +1,27 @@
 // Blur + scale + fade page transition that is safe for liquid_glass_easy.
+//
+// BACKDROP COVER (also what keeps glass from going black while a page fades)
+// All screens are transparent: the one live background sits in AppShell,
+// behind the navigator. A page that arrives with go() does not get the old
+// page animated out; the old page just stays underneath until the transition
+// ends and is then removed, which used to show as a sudden vanish.
+//
+// While a page is itself transitioning (arriving, or being popped) it now
+// paints a cover UNDER its content: the live background, drawn from the very
+// same shared vertex buffers (MeshBackdropController.paintBackdrop), so it
+// matches the real background pixel for pixel, parallax and layout morphs
+// included. Cover and page fade/blur together as one group (the glass only
+// ever sees an opaque background behind it), and when the transition ends the
+// cover disappears onto the identical real background: nothing to notice.
+// No second mesh instance exists; only a transient draw of the same buffers.
 
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, TileMode;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:tarlan_bank/core/widgets/mesh_background.dart';
+import 'package:tarlan_bank/core/widgets/mesh_background.dart'
+    show MeshBackdropContext, MeshBackdropController;
 
 // Tuning -------------------------------------------------------------------
 const Duration _enterDuration = Duration(milliseconds: 420);
@@ -22,6 +37,15 @@ const double _exitBlur = 12;
 
 class GlassSafeTransitions extends PageTransitionsBuilder {
   const GlassSafeTransitions();
+
+  // Used by MaterialPage / MaterialPageRoute through
+  // ThemeData.pageTransitionsTheme (ignored by glassPage, which sets its own).
+  @override
+  Duration get transitionDuration => _enterDuration;
+
+  @override
+  Duration get reverseTransitionDuration => _exitDuration;
+
   @override
   Widget buildTransitions<T>(
     PageRoute<T> route,
@@ -46,6 +70,29 @@ CustomTransitionPage<void> glassPage({
   );
 }
 
+/// Page for a scrim that must be at full strength from its first frame (the
+/// loading screen): NO enter transition, so nothing fades or blurs in.
+///
+/// It still gets a reverse duration. When the router hands off with go(), the
+/// next page animates in (see [glassPage]) while this one stays underneath
+/// unchanged; the arriving page is opaque by the time it passes ~65%, so the
+/// scrim is never seen disappearing. With a zero reverse duration the scrim
+/// would be removed on the first frame and the app would flash from blurred to
+/// sharp before the new page fades in.
+CustomTransitionPage<void> loadingPage({
+  required LocalKey key,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: key,
+    child: child,
+    transitionDuration: Duration.zero,
+    // Must outlive the arriving page's enter animation.
+    reverseTransitionDuration: _enterDuration,
+    transitionsBuilder: (_, _, _, child) => child,
+  );
+}
+
 double _ease(Animation<double> a) =>
     (a.status == AnimationStatus.reverse
             ? Curves.easeInCubic
@@ -54,12 +101,18 @@ double _ease(Animation<double> a) =>
 
 double _lerp(double a, double b, double t) => a + (b - a) * t;
 
+/// [cover]: paint the live background under the page whenever its fade/blur
+/// layer is active (see the header). Needed for routes AND for the tab
+/// branches: liquid glass samples what is behind it INSIDE the same layer,
+/// and a transparent page leaves nothing there, so the glass renders black.
 Widget _liquidTransition(
   BuildContext context,
   Animation<double> animation,
   Animation<double> secondaryAnimation,
-  Widget child,
-) {
+  Widget child, {
+  bool cover = true,
+}) {
+  final backdrop = cover ? context.meshBackdrop : null;
   return AnimatedBuilder(
     animation: Listenable.merge([animation, secondaryAnimation]),
     // The page itself is built once and handed through untouched.
@@ -90,10 +143,6 @@ Widget _liquidTransition(
       final scale = inScale * outScale;
 
       final busy = !animation.isCompleted || !secondaryAnimation.isDismissed;
-      // Mesh only while something is actually animating on this page.
-      final needsBackdrop =
-          !animation.isCompleted || secondaryAnimation.isAnimating;
-
       return IgnorePointer(
         ignoring: busy,
         child: Opacity(
@@ -106,20 +155,16 @@ Widget _liquidTransition(
               // clamp: otherwise the blur fades the screen edges to transparent.
               tileMode: TileMode.clamp,
             ),
+            // Same two children every frame (only slot 0 changes), so the
+            // page and its glass keep their state.
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // Slot 0 swaps; slot 1 keeps its element, so page state survives.
-                if (needsBackdrop)
-                  const MeshBackground(
-                    seed: 0, // must match MainShell's seed
-                    animateOnOpen: false,
-                    child: SizedBox.expand(),
-                  )
+                // Not scaled: it must stay aligned with the real background.
+                if (backdrop != null && !animation.isCompleted)
+                  _BackdropCover(controller: backdrop)
                 else
                   const SizedBox.shrink(),
-                // Scale only the content, not the mesh, so the mesh stays
-                // pixel-aligned with the shell's mesh behind it.
                 Transform.scale(scale: scale, child: page),
               ],
             ),
@@ -128,6 +173,56 @@ Widget _liquidTransition(
       );
     },
   );
+}
+
+/// The live background, painted from the shared mesh buffers. Aligns itself
+/// to the real background box, so it matches it wherever the navigator sits.
+class _BackdropCover extends StatelessWidget {
+  const _BackdropCover({required this.controller});
+
+  final MeshBackdropController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _BackdropCoverPainter(controller, context),
+      ),
+    );
+  }
+}
+
+class _BackdropCoverPainter extends CustomPainter {
+  _BackdropCoverPainter(this.controller, this.context)
+    : super(repaint: Listenable.merge([controller, controller.parallax]));
+
+  final MeshBackdropController controller;
+  final BuildContext context;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bg = controller.backgroundBox;
+    var offset = Offset.zero;
+    var bgSize = size;
+    if (bg != null) {
+      bgSize = bg.size;
+      if (context.mounted) {
+        final ro = context.findRenderObject();
+        if (ro is RenderBox && ro.attached) {
+          offset = ro.localToGlobal(Offset.zero, ancestor: bg);
+        }
+      }
+    }
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.translate(-offset.dx, -offset.dy);
+    controller.paintBackdrop(canvas, bgSize);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BackdropCoverPainter old) => old.controller != controller;
 }
 
 class GlassBranchContainer extends StatefulWidget {

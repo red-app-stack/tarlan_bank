@@ -11,7 +11,7 @@ import 'package:liquid_glass_easy/liquid_glass_easy.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:tarlan_bank/app/shell/shell_hero.dart';
 import 'package:tarlan_bank/core/router/routes.dart'
-    show Routes, currentTopLocation;
+    show Routes, currentTopLocation, bottomNavHiddenRoutes;
 import 'package:tarlan_bank/core/theme/glass_settings.dart';
 import 'package:tarlan_bank/core/utils/formatters.dart';
 import 'package:tarlan_bank/core/widgets/app_icons.dart';
@@ -106,11 +106,10 @@ class ShellTopBarLayout {
 }
 
 /// Route -> layout. Add new screens here.
-const Map<String, ShellTopBarLayout> shellTopBarLayouts = {
+Map<String, ShellTopBarLayout> shellTopBarLayouts = {
   Routes.profile: ShellTopBarLayout.profile,
-  // Stays mounted while hidden (visible: false) so the avatar hero partner
-  // survives flights to/from the PIN screen; authRoutes would unmount it.
-  Routes.codeEntering: ShellTopBarLayout.pinGate,
+
+  for (final route in bottomNavHiddenRoutes) route: ShellTopBarLayout.pinGate,
 };
 
 ShellTopBarLayout shellTopBarLayoutFor(String location) {

@@ -6,6 +6,7 @@
 *.env
 .DS_Store
 .atom/
+.kotlin/
 .buildlog/
 .history
 .svn/
@@ -54,3 +55,4 @@ lib.rar
 # Legacy files kept for reference only; never tracked, analyzed or formatted.
 /_ready_for_deletion/
 untranslated.txt
+description.md

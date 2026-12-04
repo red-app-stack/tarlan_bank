@@ -44,11 +44,36 @@ AccessLevel accessLevel(AsyncValue<AuthUser?> auth) {
 bool isPostAuthStep(String location) =>
     Uri.tryParse(location)?.path == Routes.completeProfile;
 
+/// The loading route, carrying where the user was heading. `loadingExitFor`
+/// (pin_gate.dart) reads `target` back once the checks end and decides between
+/// that location and the access-code challenge.
+String loadingRouteFor(String target) {
+  final path = Uri.tryParse(target)?.path ?? target;
+  if (target.isEmpty || path == Routes.loading) return Routes.loading;
+  return Uri(
+    path: Routes.loading,
+    queryParameters: {'target': target},
+  ).toString();
+}
+
 /// Returns the redirect target, or null when navigation may proceed.
-String? redirectFor({required AccessLevel level, required String location}) {
+///
+/// [target] is the full requested URI (query included) to remember while the
+/// auth stream is still resolving; it defaults to [location].
+String? redirectFor({
+  required AccessLevel level,
+  required String location,
+  String? target,
+}) {
   switch (level) {
     case AccessLevel.loading:
-      return null; // auth stream still resolving: don't bounce anyone
+      // Auth stream still resolving: no decision can be made yet, and showing
+      // the requested screen would flash content before a possible bounce to
+      // login or the code check. Hold everything except public screens on the
+      // loading route; once the level changes, `loadingExitFor` hands off.
+      return publicRoutes.contains(location)
+          ? null
+          : loadingRouteFor(target ?? location);
     case AccessLevel.signedOut:
       return publicRoutes.contains(location) ? null : Routes.login;
     case AccessLevel.guest:

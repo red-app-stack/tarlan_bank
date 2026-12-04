@@ -78,7 +78,7 @@ class GlassIconButton extends StatelessWidget {
             ? cs.onPrimaryContainer
             : (active ? cs.primary : Colors.white));
     final contentColor = onTap == null
-        ? baseColor.withValues(alpha: 0.4)
+        ? baseColor.withValues(alpha: 0.5)
         : baseColor;
 
     final Widget content = useIcon

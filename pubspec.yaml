@@ -73,7 +73,7 @@ dependencies:
   # Migration: state management + navigation (GetX -> Riverpod + go_router).
   flutter_riverpod: ^3.3.1
   app_links: ^7.2.2 # Firebase email-verification App Links (oobCode)
-  go_router: ^17.3.0
+  go_router: ^18.1.5
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0 # Core 5.x generation; 16.x needs core 4.x
   flutter_local_notifications: ^21.0.0 # foreground notification display
